@@ -51,7 +51,7 @@ export function NewsletterPopup() {
             {/* Left Image */}
             <div className="relative hidden min-[810px]:block w-[222px] min-h-[280px] shrink-0 overflow-hidden">
                 <img
-                    src="https://framerusercontent.com/images/WnuMbRu1MWsY5PzO6LLjODYGr0.jpg?scale-down-to=1024"
+                    src="/products/popup.jpg"
                     alt="Newsletter promo"
                     className="h-full w-full object-cover object-center"
                 />

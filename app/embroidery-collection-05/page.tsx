@@ -147,9 +147,9 @@ export default function ExclusiveFunnelPage() {
         }
     };
 
-    // 1. Updated Abandoned Lead Handler with Advanced Matching
-    const handlePhoneBlur = async () => {
-        const cleanPhone = customerPhone.replace(/[^0-9]/g, "");
+    // 1. Updated Abandoned Lead Handler with Advanced Matching & +880 Autofill Fix
+    const captureAbandonedLead = async (rawPhone: string) => {
+        const cleanPhone = rawPhone.replace(/\D/g, "").replace(/^88/, "");
         const phoneRegex = /^01[3-9]\d{8}$/;
 
         if (phoneRegex.test(cleanPhone) && !hasCapturedAbandoned && !orderComplete) {
@@ -162,6 +162,7 @@ export default function ExclusiveFunnelPage() {
             try {
                 await fetch("/api/abandoned", {
                     method: "POST",
+                    keepalive: true,
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         type: "abandoned",
@@ -169,12 +170,17 @@ export default function ExclusiveFunnelPage() {
                         name: customerName.trim(),
                         color: selectedProduct.name,
                         size: selectedSize,
+                        address: customerAddress.trim(),
                     }),
                 });
             } catch {
                 // Background tracking fails silently
             }
         }
+    };
+
+    const handlePhoneBlur = () => {
+        captureAbandonedLead(customerPhone);
     };
 
     // 2. Updated Newsletter Handler with Advanced Matching
@@ -740,10 +746,15 @@ export default function ExclusiveFunnelPage() {
                                                 type="tel"
                                                 required
                                                 value={customerPhone}
-                                                onChange={(e) => setCustomerPhone(e.target.value)}
+                                                onFocus={trackInitiateCheckout}
+                                                onChange={(e) => {
+                                                    const val = e.target.value;
+                                                    setCustomerPhone(val);
+                                                    captureAbandonedLead(val);
+                                                }}
                                                 onBlur={handlePhoneBlur}
-                                                placeholder="মোবাইল নম্বর দিন (017...)"
-                                                className="h-10 w-full rounded border border-[#ededed] bg-[#fafafa] px-3 text-xs text-[#121212] outline-none focus:border-gold focus:bg-white"
+                                                placeholder="017XXXXXXXX"
+                                                className="..." // keep your existing Tailwind classes
                                             />
                                         </div>
 

@@ -29,7 +29,7 @@ const COLLECTION_ITEMS: CollectionItem[] = [
     {
         label: "Thobe",
         href: "/shop/thobe",
-        description: "Classic Arabian silhouettes",
+        description: "Classic Arabian Jubba",
     },
 ];
 
@@ -58,7 +58,6 @@ export function Navbar() {
         }, 150);
     };
 
-    // Close on click outside and escape key for accessibility
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -100,12 +99,12 @@ export function Navbar() {
 
                 {/* Desktop Nav Links */}
                 <nav className="hidden min-[810px]:flex items-center gap-6">
-                    {/* SHOP */}
+
                     <Link
-                        href="/shop/all"
+                        href="/best-selling"
                         className="group relative px-2.5 py-1 text-[13px] font-medium tracking-[0.14em] text-[#121212] uppercase transition-colors hover:text-gold"
                     >
-                        <span>SHOP</span>
+                        <span>BEST SELLING</span>
                         <span className="pointer-events-none absolute -top-1 -left-1 h-2 w-2 border-t border-l border-gold opacity-0 transition-all group-hover:top-0 group-hover:left-0 group-hover:opacity-100" />
                         <span className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-gold opacity-0 transition-all group-hover:bottom-0 group-hover:left-0 group-hover:opacity-100" />
                         <span className="pointer-events-none absolute -top-1 -right-1 h-2 w-2 border-t border-r border-gold opacity-0 transition-all group-hover:top-0 group-hover:right-0 group-hover:opacity-100" />
@@ -122,17 +121,15 @@ export function Navbar() {
                         <button
                             type="button"
                             onClick={() => setIsCollectionsOpen((prev) => !prev)}
-                            className={`group relative flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium tracking-[0.14em] uppercase transition-colors hover:text-gold cursor-pointer ${
-                                isCollectionsOpen ? "text-gold" : "text-[#121212]"
-                            }`}
+                            className={`group relative flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium tracking-[0.14em] uppercase transition-colors hover:text-gold cursor-pointer ${isCollectionsOpen ? "text-gold" : "text-[#121212]"
+                                }`}
                             aria-expanded={isCollectionsOpen}
                             aria-haspopup="true"
                         >
                             <span>COLLECTIONS</span>
                             <svg
-                                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                                    isCollectionsOpen ? "rotate-180 text-gold" : "text-[#121212] group-hover:text-gold"
-                                }`}
+                                className={`h-3.5 w-3.5 transition-transform duration-200 ${isCollectionsOpen ? "rotate-180 text-gold" : "text-[#121212] group-hover:text-gold"
+                                    }`}
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2"
@@ -141,44 +138,38 @@ export function Navbar() {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                             </svg>
 
-                            {/* Gold Corner Accent Brackets on Hover or Open */}
                             <span
-                                className={`pointer-events-none absolute -top-1 -left-1 h-2 w-2 border-t border-l border-gold transition-all ${
-                                    isCollectionsOpen
-                                        ? "top-0 left-0 opacity-100"
-                                        : "opacity-0 group-hover:top-0 group-hover:left-0 group-hover:opacity-100"
-                                }`}
+                                className={`pointer-events-none absolute -top-1 -left-1 h-2 w-2 border-t border-l border-gold transition-all ${isCollectionsOpen
+                                    ? "top-0 left-0 opacity-100"
+                                    : "opacity-0 group-hover:top-0 group-hover:left-0 group-hover:opacity-100"
+                                    }`}
                             />
                             <span
-                                className={`pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-gold transition-all ${
-                                    isCollectionsOpen
-                                        ? "bottom-0 left-0 opacity-100"
-                                        : "opacity-0 group-hover:bottom-0 group-hover:left-0 group-hover:opacity-100"
-                                }`}
+                                className={`pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-gold transition-all ${isCollectionsOpen
+                                    ? "bottom-0 left-0 opacity-100"
+                                    : "opacity-0 group-hover:bottom-0 group-hover:left-0 group-hover:opacity-100"
+                                    }`}
                             />
                             <span
-                                className={`pointer-events-none absolute -top-1 -right-1 h-2 w-2 border-t border-r border-gold transition-all ${
-                                    isCollectionsOpen
-                                        ? "top-0 right-0 opacity-100"
-                                        : "opacity-0 group-hover:top-0 group-hover:right-0 group-hover:opacity-100"
-                                }`}
+                                className={`pointer-events-none absolute -top-1 -right-1 h-2 w-2 border-t border-r border-gold transition-all ${isCollectionsOpen
+                                    ? "top-0 right-0 opacity-100"
+                                    : "opacity-0 group-hover:top-0 group-hover:right-0 group-hover:opacity-100"
+                                    }`}
                             />
                             <span
-                                className={`pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 border-b border-r border-gold transition-all ${
-                                    isCollectionsOpen
-                                        ? "bottom-0 right-0 opacity-100"
-                                        : "opacity-0 group-hover:bottom-0 group-hover:right-0 group-hover:opacity-100"
-                                }`}
+                                className={`pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 border-b border-r border-gold transition-all ${isCollectionsOpen
+                                    ? "bottom-0 right-0 opacity-100"
+                                    : "opacity-0 group-hover:bottom-0 group-hover:right-0 group-hover:opacity-100"
+                                    }`}
                             />
                         </button>
 
                         {/* Floating Dropdown Card */}
                         <div
-                            className={`absolute left-1/2 top-full -translate-x-1/2 pt-2.5 transition-all duration-200 z-50 ${
-                                isCollectionsOpen
-                                    ? "opacity-100 visible translate-y-0 pointer-events-auto"
-                                    : "opacity-0 invisible -translate-y-1.5 pointer-events-none"
-                            }`}
+                            className={`absolute left-1/2 top-full -translate-x-1/2 pt-2.5 transition-all duration-200 z-50 ${isCollectionsOpen
+                                ? "opacity-100 visible translate-y-0 pointer-events-auto"
+                                : "opacity-0 invisible -translate-y-1.5 pointer-events-none"
+                                }`}
                         >
                             <div className="w-64 rounded-xl border border-[#EAE5DB] bg-white p-2 shadow-xl ring-1 ring-black/5">
                                 <div className="flex flex-col gap-1">
@@ -212,6 +203,18 @@ export function Navbar() {
                             </div>
                         </div>
                     </div>
+
+                    {/* REVIEWS */}
+                    <Link
+                        href="/reviews"
+                        className="group relative px-2.5 py-1 text-[13px] font-medium tracking-[0.14em] text-[#121212] uppercase transition-colors hover:text-gold"
+                    >
+                        <span>REVIEWS</span>
+                        <span className="pointer-events-none absolute -top-1 -left-1 h-2 w-2 border-t border-l border-gold opacity-0 transition-all group-hover:top-0 group-hover:left-0 group-hover:opacity-100" />
+                        <span className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-gold opacity-0 transition-all group-hover:bottom-0 group-hover:left-0 group-hover:opacity-100" />
+                        <span className="pointer-events-none absolute -top-1 -right-1 h-2 w-2 border-t border-r border-gold opacity-0 transition-all group-hover:top-0 group-hover:right-0 group-hover:opacity-100" />
+                        <span className="pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 border-b border-r border-gold opacity-0 transition-all group-hover:bottom-0 group-hover:right-0 group-hover:opacity-100" />
+                    </Link>
 
                     {/* OUR STORY */}
                     <Link
@@ -259,14 +262,12 @@ export function Navbar() {
                         className="group relative flex h-10 w-10 items-center justify-center min-[810px]:hidden"
                     >
                         <span
-                            className={`absolute h-[2px] w-[23px] bg-[#121212] transition-all duration-300 group-hover:bg-gold ${
-                                mobileOpen ? "rotate-45" : "-translate-y-1.5"
-                            }`}
+                            className={`absolute h-[2px] w-[23px] bg-[#121212] transition-all duration-300 group-hover:bg-gold ${mobileOpen ? "rotate-45" : "-translate-y-1.5"
+                                }`}
                         />
                         <span
-                            className={`absolute h-[2px] bg-[#121212] transition-all duration-300 group-hover:bg-gold ${
-                                mobileOpen ? "w-[23px] -rotate-45" : "w-[17px] translate-x-[3px] translate-y-1.5"
-                            }`}
+                            className={`absolute h-[2px] bg-[#121212] transition-all duration-300 group-hover:bg-gold ${mobileOpen ? "w-[23px] -rotate-45" : "w-[17px] translate-x-[3px] translate-y-1.5"
+                                }`}
                         />
                     </button>
                 </div>
@@ -277,11 +278,11 @@ export function Navbar() {
                 <div className="flex min-h-[calc(100dvh-64px)] flex-col justify-between border-t border-[#ededed] bg-white px-5 py-10 min-[810px]:hidden overflow-y-auto">
                     <nav className="flex flex-col gap-6">
                         <Link
-                            href="/shop/all"
+                            href="/best-selling"
                             onClick={() => setMobileOpen(false)}
                             className="font-serif-sc text-2xl font-medium uppercase text-[#121212] transition-colors hover:text-gold"
                         >
-                            SHOP
+                            BEST SELLING
                         </Link>
 
                         {/* Mobile Collections Accordion */}
@@ -294,9 +295,8 @@ export function Navbar() {
                             >
                                 <span>COLLECTIONS</span>
                                 <svg
-                                    className={`h-5 w-5 text-[#121212] transition-transform duration-200 ${
-                                        mobileCollectionsOpen ? "rotate-180 text-gold" : ""
-                                    }`}
+                                    className={`h-5 w-5 text-[#121212] transition-transform duration-200 ${mobileCollectionsOpen ? "rotate-180 text-gold" : ""
+                                        }`}
                                     fill="none"
                                     stroke="currentColor"
                                     strokeWidth="2"
@@ -329,6 +329,14 @@ export function Navbar() {
                                 </div>
                             )}
                         </div>
+
+                        <Link
+                            href="/reviews"
+                            onClick={() => setMobileOpen(false)}
+                            className="font-serif-sc text-2xl font-medium uppercase text-[#121212] transition-colors hover:text-gold"
+                        >
+                            REVIEWS
+                        </Link>
 
                         <Link
                             href="/our-story"

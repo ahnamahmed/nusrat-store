@@ -128,7 +128,7 @@ export function Footer() {
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col min-[810px]:flex-row items-center justify-between gap-2 text-[14px] font-light text-[#8f8f8f] border-t border-white/10 pt-8">
                         <p>© {new Date().getFullYear()} Nusrat. All rights reserved.</p>
-                        <p>Designed for timeless wardrobes.</p>
+                        <p>Designed by Anam Ahmed.</p>
                     </div>
 
                     <div className="flex w-full justify-center overflow-hidden">

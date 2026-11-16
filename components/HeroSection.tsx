@@ -3,18 +3,21 @@ import Link from "next/link";
 export function HeroSection() {
     return (
         <section className="sticky top-0 z-0 flex h-[90vh] min-[810px]:h-screen w-full flex-col items-center justify-center overflow-hidden bg-white">
-            {/* Background Video */}
-            <div className="absolute inset-0 z-0">
-                <video
-                    src="https://videos.pexels.com/video-files/10678919/10678919-uhd_2732_1440_25fps.mp4"
-                    loop
-                    muted
-                    autoPlay
-                    playsInline
-                    preload="auto"
-                    className="h-full w-full object-cover object-center"
-                />
-            </div>
+            {/* Full-Screen Hero Background Video */}
+            <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                poster="/videos/hero-poster.jpg"
+                className="absolute inset-0 h-full w-full object-cover"
+            >
+                <source src="/videos/hero-video.mp4" type="video/mp4" />
+            </video>
+
+            {/* Dark Bottom Gradient so White & Gold Text Pops */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/20" />
 
             {/* Top Gradient Overlay */}
             <div
