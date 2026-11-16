@@ -83,6 +83,48 @@ export default function ExclusiveFunnelPage() {
     const subtotal = selectedProduct.price * quantity;
     const grandTotal = subtotal + deliveryCharge;
 
+    // Sync customer details with Meta Pixel for Manual Advanced Matching
+    const syncPixelAdvancedMatching = (data: {
+        phone?: string;
+        name?: string;
+        email?: string;
+        isInsideDhaka?: boolean;
+    }) => {
+        const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
+        if (typeof window === "undefined" || !(window as any).fbq || !pixelId) return;
+
+        const userData: Record<string, string> = { country: "bd" };
+
+        if (data.phone) {
+            const digits = data.phone.replace(/\D/g, "");
+            if (digits.length >= 10) {
+                userData.ph = digits.startsWith("88")
+                    ? digits
+                    : digits.startsWith("0")
+                        ? `88${digits}`
+                        : `880${digits}`;
+            }
+        }
+
+        if (data.name && data.name.trim()) {
+            const parts = data.name.trim().toLowerCase().split(/\s+/);
+            userData.fn = parts[0];
+            if (parts.length > 1) {
+                userData.ln = parts.slice(1).join(" ");
+            }
+        }
+
+        if (data.email && data.email.trim()) {
+            userData.em = data.email.trim().toLowerCase();
+        }
+
+        if (data.isInsideDhaka) {
+            userData.ct = "dhaka";
+        }
+
+        (window as any).fbq("init", pixelId, userData);
+    };
+
     const scrollToProducts = () => {
         document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth" });
     };
@@ -92,7 +134,6 @@ export default function ExclusiveFunnelPage() {
         formRef.current?.scrollIntoView({ behavior: "smooth" });
     };
 
-    // FIX (Issue 3): Only flag tracked if fbq is actually present on window
     const trackInitiateCheckout = () => {
         if (!hasTrackedCheckout) {
             if (typeof window !== "undefined" && (window as any).fbq) {
@@ -106,13 +147,18 @@ export default function ExclusiveFunnelPage() {
         }
     };
 
-    // FIX (Issue 4): Route abandoned leads through server-side /api/abandoned to eliminate CORS redirects
+    // 1. Updated Abandoned Lead Handler with Advanced Matching
     const handlePhoneBlur = async () => {
         const cleanPhone = customerPhone.replace(/[^0-9]/g, "");
         const phoneRegex = /^01[3-9]\d{8}$/;
 
         if (phoneRegex.test(cleanPhone) && !hasCapturedAbandoned && !orderComplete) {
             setHasCapturedAbandoned(true);
+            syncPixelAdvancedMatching({
+                phone: cleanPhone,
+                name: customerName,
+                isInsideDhaka: deliveryArea === "inside",
+            });
             try {
                 await fetch("/api/abandoned", {
                     method: "POST",
@@ -131,7 +177,7 @@ export default function ExclusiveFunnelPage() {
         }
     };
 
-    // FIX (Issue 4): Route newsletter through server-side /api/newsletter to eliminate CORS redirects
+    // 2. Updated Newsletter Handler with Advanced Matching
     const handleNewsletterSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newsletterEmail.trim()) return;
@@ -150,6 +196,7 @@ export default function ExclusiveFunnelPage() {
 
             if (res.ok) {
                 setNewsletterStatus("success");
+                syncPixelAdvancedMatching({ email: newsletterEmail });
                 setNewsletterEmail("");
                 if (typeof window !== "undefined" && (window as any).fbq) {
                     (window as any).fbq("track", "Subscribe", {
@@ -165,6 +212,7 @@ export default function ExclusiveFunnelPage() {
         }
     };
 
+    // 3. Updated Order Submit Handler with Advanced Matching
     const handleOrderSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
@@ -203,6 +251,11 @@ export default function ExclusiveFunnelPage() {
             });
 
             if (res.ok) {
+                syncPixelAdvancedMatching({
+                    phone: customerPhone,
+                    name: customerName,
+                    isInsideDhaka: deliveryArea === "inside",
+                });
                 if (typeof window !== "undefined" && (window as any).fbq) {
                     (window as any).fbq(
                         "track",
@@ -230,7 +283,6 @@ export default function ExclusiveFunnelPage() {
         <div className="min-h-screen bg-[#FCFAF6] font-bengali text-[#121212] selection:bg-gold selection:text-black">
             {process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID && (
                 <>
-                    {/* FIX (Issue 3): changed strategy from 'lazyOnload' to 'afterInteractive' */}
                     <Script id="meta-pixel-init" strategy="afterInteractive">
                         {`
               !function(f,b,e,v,n,t,s)
@@ -287,6 +339,7 @@ export default function ExclusiveFunnelPage() {
                         </Link>
                     </div>
                 ) : (
+                    // KEEP YOUR EXISTING FORM & PRODUCT GRID JSX BELOW THIS LINE
                     <div className="flex flex-col gap-8 sm:gap-12">
                         {/* Hero Announcement */}
                         <section className="flex flex-col items-center text-center">
