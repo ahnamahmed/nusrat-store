@@ -799,7 +799,7 @@ export default function ExclusiveFunnelPage() {
                                                 }}
                                                 onBlur={handlePhoneBlur}
                                                 placeholder="017XXXXXXXX"
-                                                className="..." // keep your existing Tailwind classes
+                                                className="w-full rounded border border-[#ededed] bg-[#fafafa] px-3.5 py-2.5 text-xs text-[#121212] placeholder:text-[#9b9b9b] transition-colors focus:border-gold focus:bg-white focus:outline-none"
                                             />
                                         </div>
 
