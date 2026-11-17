@@ -1,20 +1,50 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 export function HeroSection() {
+    const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+    const [isVideoReady, setIsVideoReady] = useState(false);
+
+    useEffect(() => {
+        // Delay video download until after initial page paint & critical assets load
+        const timer = setTimeout(() => {
+            setShouldLoadVideo(true);
+        }, 1200);
+
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
-        <section className="sticky top-0 z-0 flex h-[90vh] min-[810px]:h-screen w-full flex-col items-center justify-center overflow-hidden bg-white">
-            {/* Full-Screen Hero Background Video */}
-            <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="metadata"
-                poster="/videos/hero-poster.jpg"
-                className="absolute inset-0 h-full w-full object-cover"
-            >
-                <source src="/videos/hero-video.mp4" type="video/mp4" />
-            </video>
+        <section className="sticky top-0 z-0 flex h-[90vh] min-[810px]:h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#121212]">
+            {/* 1. Instant Optimized Poster Image (Loads First with Priority) */}
+            <Image
+                src="/videos/hero-poster.jpg"
+                alt="Nusrat Panjabi — Fashion That Stands the Test of Time"
+                fill
+                priority
+                sizes="100vw"
+                quality={80}
+                className="object-cover"
+            />
+
+            {/* 2. Deferred Background Video (Fades in smoothly after initial paint) */}
+            {shouldLoadVideo && (
+                <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onLoadedData={() => setIsVideoReady(true)}
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${isVideoReady ? "opacity-100" : "opacity-0"
+                        }`}
+                >
+                    <source src="/videos/hero-video.mp4" type="video/mp4" />
+                </video>
+            )}
 
             {/* Dark Bottom Gradient so White & Gold Text Pops */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/20" />
@@ -71,12 +101,6 @@ export function HeroSection() {
                                 <path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z" />
                             </svg>
                         </div>
-
-                        {/* Subtle Corner Brackets on Hover */}
-                        {/* <span className="pointer-events-none absolute -left-1 -top-1 h-2 w-2 border-l border-t border-gold opacity-0 transition-all duration-300 group-hover:opacity-100" />
-                        <span className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-gold opacity-0 transition-all duration-300 group-hover:opacity-100" />
-                        <span className="pointer-events-none absolute -right-1 -top-1 h-2 w-2 border-r border-t border-gold opacity-0 transition-all duration-300 group-hover:opacity-100" />
-                        <span className="pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 border-b border-r border-gold opacity-0 transition-all duration-300 group-hover:opacity-100" /> */}
                     </Link>
                 </div>
             </div>

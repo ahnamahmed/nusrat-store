@@ -5,6 +5,7 @@ import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
+import { useEffect } from "react";
 
 interface ProductItem {
     id: string;
@@ -54,6 +55,7 @@ const SIZES = ["S (৪০)", "M (৪২)", "L (৪৪)", "XL (৪৬)"];
 
 export default function ExclusiveFunnelPage() {
     const formRef = useRef<HTMLDivElement>(null);
+    const abandonedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const [selectedProductId, setSelectedProductId] = useState<string>(PRODUCTS[0].id);
     const [selectedSize, setSelectedSize] = useState<string>("L (৪৪)");
@@ -82,6 +84,31 @@ export default function ExclusiveFunnelPage() {
     const deliveryCharge = deliveryArea === "inside" ? 80 : 110;
     const subtotal = selectedProduct.price * quantity;
     const grandTotal = subtotal + deliveryCharge;
+
+    // Keep latest form values accessible inside the 20s timeout
+    const latestLeadRef = useRef({
+        name: customerName,
+        address: customerAddress,
+        color: selectedProduct.name,
+        size: selectedSize,
+        hasCaptured: hasCapturedAbandoned,
+        isComplete: orderComplete,
+    });
+    latestLeadRef.current = {
+        name: customerName,
+        address: customerAddress,
+        color: selectedProduct.name,
+        size: selectedSize,
+        hasCaptured: hasCapturedAbandoned,
+        isComplete: orderComplete,
+    };
+
+    // Cleanup timer on unmount
+    useEffect(() => {
+        return () => {
+            if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
+        };
+    }, []);
 
     // Sync customer details with Meta Pixel for Manual Advanced Matching
     const syncPixelAdvancedMatching = (data: {
@@ -147,35 +174,48 @@ export default function ExclusiveFunnelPage() {
         }
     };
 
-    // 1. Updated Abandoned Lead Handler with Advanced Matching & +880 Autofill Fix
-    const captureAbandonedLead = async (rawPhone: string) => {
+    const sendAbandonedRequest = async (cleanPhone: string) => {
+        const current = latestLeadRef.current;
+        if (current.hasCaptured || current.isComplete) return;
+
+        setHasCapturedAbandoned(true);
+        latestLeadRef.current.hasCaptured = true;
+
+        try {
+            await fetch("/api/abandoned", {
+                method: "POST",
+                keepalive: true,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    type: "abandoned",
+                    phone: cleanPhone,
+                    name: current.name.trim(),
+                    color: current.color,
+                    size: current.size,
+                    address: current.address.trim(),
+                }),
+            });
+        } catch {
+            // Background tracking fails silently
+        }
+    };
+
+    // 1. Delayed Abandoned Lead Handler (Waits 20s so fast buyers aren't logged)
+    const captureAbandonedLead = (rawPhone: string) => {
         const cleanPhone = rawPhone.replace(/\D/g, "").replace(/^88/, "");
         const phoneRegex = /^01[3-9]\d{8}$/;
 
         if (phoneRegex.test(cleanPhone) && !hasCapturedAbandoned && !orderComplete) {
-            setHasCapturedAbandoned(true);
             syncPixelAdvancedMatching({
                 phone: cleanPhone,
                 name: customerName,
                 isInsideDhaka: deliveryArea === "inside",
             });
-            try {
-                await fetch("/api/abandoned", {
-                    method: "POST",
-                    keepalive: true,
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        type: "abandoned",
-                        phone: cleanPhone,
-                        name: customerName.trim(),
-                        color: selectedProduct.name,
-                        size: selectedSize,
-                        address: customerAddress.trim(),
-                    }),
-                });
-            } catch {
-                // Background tracking fails silently
-            }
+
+            if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
+            abandonedTimerRef.current = setTimeout(() => {
+                sendAbandonedRequest(cleanPhone);
+            }, 20000);
         }
     };
 
@@ -218,14 +258,16 @@ export default function ExclusiveFunnelPage() {
         }
     };
 
-    // 3. Updated Order Submit Handler with Advanced Matching
+    // 3. Updated Order Submit Handler (Cancels Abandoned Timer on Success)
     const handleOrderSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
         setErrorMessage("");
 
+        const cleanPhone = customerPhone.replace(/\D/g, "").replace(/^88/, "");
         const phoneRegex = /^01[3-9]\d{8}$/;
-        if (!phoneRegex.test(customerPhone.trim())) {
+
+        if (!phoneRegex.test(cleanPhone)) {
             setErrorMessage("অনুগ্রহ করে একটি সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017xxxxxxxx)");
             setIsSubmitting(false);
             return;
@@ -242,7 +284,7 @@ export default function ExclusiveFunnelPage() {
                 total: grandTotal,
                 customer: {
                     name: customerName,
-                    phone: customerPhone,
+                    phone: cleanPhone,
                     address: customerAddress,
                     area: deliveryArea === "inside" ? "Inside Dhaka" : "Outside Dhaka",
                 },
@@ -257,8 +299,11 @@ export default function ExclusiveFunnelPage() {
             });
 
             if (res.ok) {
+                // Cancel pending abandoned checkout log
+                if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
+
                 syncPixelAdvancedMatching({
-                    phone: customerPhone,
+                    phone: cleanPhone,
                     name: customerName,
                     isInsideDhaka: deliveryArea === "inside",
                 });
