@@ -14,7 +14,7 @@ export function BenefitsBar() {
                             Free Shipping
                         </h4>
                         <p className="text-[16px] font-light tracking-[-0.03em] leading-[1.5] text-[#121212]">
-                            Get Free shipping On all orders over $100
+                            Get Free shipping On all orders over 3999 BDT
                         </p>
                     </div>
                 </div>
@@ -45,7 +45,7 @@ export function BenefitsBar() {
                     </div>
                     <div className="flex flex-col gap-1">
                         <h4 className="text-[18px] font-medium tracking-[-0.02em] leading-[1.4] text-[#121212]">
-                            30-Day Returns
+                            2-Day Return
                         </h4>
                         <p className="text-[16px] font-light tracking-[-0.03em] leading-[1.5] text-[#121212]">
                             Simple and hassle-free exchange process
