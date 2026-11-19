@@ -146,37 +146,23 @@ function ProductCard({ product }: { product: ShopProduct }) {
     return (
         <Link
             href={`/products/${product.slug}`}
-            className="group flex w-full cursor-pointer flex-col gap-4 no-underline"
+            className="group flex w-full cursor-pointer flex-col gap-4 no-underline transition-colors duration-300"
         >
             {/* Image Mask Container (Aspect Ratio 0.874 matching Framer layout) */}
             <div className="relative aspect-[0.874] w-full overflow-hidden bg-[#f5f5f5]">
-                {/* Back Image (Revealed on Hover, scales down from 115% to 100%) */}
-                <div className="absolute inset-0 h-full w-full">
-                    <Image
-                        src={product.backImage}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover object-top"
-                    />
-                </div>
-
-                {/* Front Image (Default visible, fades out & scales up to 115% on Hover) */}
-                <div className="absolute inset-0 h-full w-full transition-all duration-700 ease-out group-hover:scale-[1.15] group-hover:opacity-0">
-                    <Image
-                        src={product.frontImage}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover object-top"
-                    />
-                </div>
+                <Image
+                    src={product.frontImage}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-110"
+                />
 
                 {/* Animated Gold Corner Brackets (Inset 24px -> 16px on hover) */}
-                <div className="pointer-events-none absolute left-6 top-6 z-[2] h-[18px] w-[18px] border-l border-t border-gold opacity-0 transition-all duration-300 ease-out group-hover:left-4 group-hover:top-4 group-hover:opacity-100" />
-                <div className="pointer-events-none absolute bottom-6 left-6 z-[2] h-[18px] w-[18px] border-b border-l border-gold opacity-0 transition-all duration-300 ease-out group-hover:bottom-4 group-hover:left-4 group-hover:opacity-100" />
-                <div className="pointer-events-none absolute right-6 top-6 z-[2] h-[18px] w-[18px] border-r border-t border-gold opacity-0 transition-all duration-300 ease-out group-hover:right-4 group-hover:top-4 group-hover:opacity-100" />
-                <div className="pointer-events-none absolute bottom-6 right-6 z-[2] h-[18px] w-[18px] border-b border-r border-gold opacity-0 transition-all duration-300 ease-out group-hover:bottom-4 group-hover:right-4 group-hover:opacity-100" />
+                <div className="pointer-events-none absolute left-6 top-6 z-10 h-[18px] w-[18px] border-l border-t border-gold opacity-0 transition-all duration-300 ease-out group-hover:left-4 group-hover:top-4 group-hover:opacity-100" />
+                <div className="pointer-events-none absolute bottom-6 left-6 z-10 h-[18px] w-[18px] border-b border-l border-gold opacity-0 transition-all duration-300 ease-out group-hover:bottom-4 group-hover:left-4 group-hover:opacity-100" />
+                <div className="pointer-events-none absolute right-6 top-6 z-10 h-[18px] w-[18px] border-r border-t border-gold opacity-0 transition-all duration-300 ease-out group-hover:right-4 group-hover:top-4 group-hover:opacity-100" />
+                <div className="pointer-events-none absolute bottom-6 right-6 z-10 h-[18px] w-[18px] border-b border-r border-gold opacity-0 transition-all duration-300 ease-out group-hover:bottom-4 group-hover:right-4 group-hover:opacity-100" />
             </div>
 
             {/* Product Description Row */}

@@ -69,25 +69,16 @@ export async function ProductsSection() {
                         <Link
                             key={product.href}
                             href={product.href}
-                            className="group flex w-full flex-col gap-4"
+                            className="group flex w-full flex-col gap-4 transition-colors duration-300"
                         >
                             {/* Image Mask (aspect-ratio: 0.874) */}
                             <div className="relative aspect-[0.874] w-full overflow-hidden bg-[#f5f5f5]">
-                                {/* Back Image */}
-                                <Image
-                                    src={product.backImage}
-                                    alt={product.title}
-                                    fill
-                                    sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    className="object-cover object-top"
-                                />
-                                {/* Front Image */}
                                 <Image
                                     src={product.frontImage}
                                     alt={product.title}
                                     fill
                                     sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    className="object-cover object-top transition-all duration-500 group-hover:scale-115 group-hover:opacity-0"
+                                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-110"
                                 />
                                 <CornerBrackets />
                             </div>

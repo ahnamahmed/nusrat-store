@@ -184,7 +184,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                         <Link
                             key={rel.slug}
                             href={`/products/${rel.slug}`}
-                            className="group flex flex-col gap-4 no-underline"
+                            className="group flex flex-col gap-4 no-underline transition-colors duration-300"
                         >
                             <div className="relative aspect-[0.874] w-full overflow-hidden bg-[#f5f5f5]">
                                 <Image
@@ -193,16 +193,21 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                                     fill
                                     quality={90}
                                     sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-110"
                                     style={{
                                         transform: "translateZ(0)",
                                         backfaceVisibility: "hidden",
                                     }}
                                 />
+                                {rel.originalPrice && rel.originalPrice > rel.price && (
+                                    <span className="absolute top-3 left-3 z-10 bg-[#C5A059] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-white shadow-xs">
+                                        SAVE {Math.round(((rel.originalPrice - rel.price) / rel.originalPrice) * 100)}%
+                                    </span>
+                                )}
                             </div>
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-[17px] font-medium text-[#121212]">{rel.name}</p>
+                                    <p className="text-[17px] font-medium text-[#121212] transition-colors duration-300 group-hover:text-gold">{rel.name}</p>
                                     <p className="text-[14px] font-light text-[#4b4b4b]">{rel.category}</p>
                                 </div>
                                 <p className="text-[18px] font-semibold text-[#121212]">৳{rel.price}</p>

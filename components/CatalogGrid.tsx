@@ -66,7 +66,7 @@ export function CatalogGrid({
                         <Link
                             key={product._id}
                             href={`/products/${product.slug}`}
-                            className="group flex flex-col"
+                            className="group flex flex-col transition-colors duration-300"
                         >
                             <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#121212]/10 bg-[#f5f5f5]">
                                 {product.imageUrl ? (
@@ -75,7 +75,7 @@ export function CatalogGrid({
                                         alt={product.name || "Nusrat Panjabi"}
                                         fill
                                         sizes="(max-width: 768px) 50vw, 33vw"
-                                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-110"
                                     />
                                 ) : (
                                     <div className="flex h-full w-full items-center justify-center bg-[#FAF8F5] text-xs uppercase tracking-widest text-[#121212]/40">
@@ -84,12 +84,18 @@ export function CatalogGrid({
                                 )}
 
                                 {badgeType === "new" ? (
-                                    <span className="absolute top-3 left-3 z-[2] bg-[#121212] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white">
+                                    <span className="absolute top-3 left-3 z-10 bg-[#121212] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white">
                                         New
                                     </span>
                                 ) : (
-                                    <span className="absolute top-3 left-3 z-[2] border border-[#B8860B]/40 bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#8C6508] shadow-xs">
+                                    <span className="absolute top-3 left-3 z-10 border border-[#B8860B]/40 bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#8C6508] shadow-xs">
                                         Best Seller #{index + 1}
+                                    </span>
+                                )}
+
+                                {product.originalPrice && product.originalPrice > product.price && (
+                                    <span className="absolute top-3 right-3 z-10 bg-[#C5A059] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-white shadow-xs">
+                                        SAVE {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
                                     </span>
                                 )}
                             </div>
