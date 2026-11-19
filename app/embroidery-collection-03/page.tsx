@@ -443,7 +443,7 @@ export default function ExclusiveFunnelPage() {
                                     </div>
                                     <h3 className="text-xs font-bold text-[#121212]">Premium Fabric</h3>
                                     <p className="mt-1 text-[11px] leading-relaxed text-[#666666]">
-                                        উন্নতমানের জ্যাকার্ড কটন ফেব্রিক্স যা আপনার আরামদায়ক পরিধান নিশ্চিত করে
+                                        উন্নতমানের জ্যাকার্ড কটন ফেব্রিক্স যা আরামদায়ক পরিধান নিশ্চিত করে
                                     </p>
                                 </div>
 
