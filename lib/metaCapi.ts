@@ -12,6 +12,8 @@ interface CapiEventPayload {
     customer: {
         phone?: string;
         name?: string;
+        city?: string;
+        country?: string;
     };
     customData: {
         currency: string;
@@ -38,18 +40,31 @@ export async function sendMetaCapiEvent(payload: CapiEventPayload) {
 
     // 1. Phone Normalization (Bangladeshi 8801XXXXXXXXX)
     let rawPhone = payload.customer.phone?.replace(/[^0-9]/g, "") || "";
+    if (rawPhone.startsWith("00880")) {
+        rawPhone = rawPhone.slice(2);
+    }
     if (rawPhone.startsWith("01") && rawPhone.length === 11) {
         rawPhone = "88" + rawPhone;
+    } else if (rawPhone.startsWith("1") && rawPhone.length === 10) {
+        rawPhone = "880" + rawPhone;
     }
     if (rawPhone.length >= 11) {
         userData.ph = [hashValue(rawPhone)];
     }
 
-    // 2. First Name Hashing (Ensures no empty string hash is sent)
+    // 2. First Name, City (district), and Country Hashing
     const firstName = payload.customer.name?.trim().split(/\s+/)[0];
     if (firstName && firstName.length > 0) {
         userData.fn = [hashValue(firstName)];
     }
+
+    const city = payload.customer.city?.trim();
+    if (city && city.length > 0) {
+        userData.ct = [hashValue(city)];
+    }
+
+    const country = payload.customer.country?.trim() || "bd";
+    userData.country = [hashValue(country)];
 
     // 3. Client Context (Raw, unhashed per Meta specs)
     if (payload.clientIp) {

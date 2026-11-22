@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { getMetaBrowserContext, fireInitiateCheckout } from "@/lib/metaPixel";
 
 interface ProductPurchaseSectionProps {
     productName: string;
@@ -17,6 +18,8 @@ export default function ProductPurchaseSection({
     const [quantity, setQuantity] = useState(1);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
 
     // Form State
     const [formData, setFormData] = useState({
@@ -30,24 +33,60 @@ export default function ProductPurchaseSection({
     const subtotal = price * quantity;
     const total = subtotal + deliveryCharge;
 
-    const handleSubmitOrder = (e: React.FormEvent) => {
+    const handleSubmitOrder = async (e: React.FormEvent) => {
         e.preventDefault();
-        // Connect to your Google Sheet / n8n webhook / database here
-        console.log("Order Placed:", {
-            product: productName,
-            size: selectedSize,
-            quantity,
-            subtotal,
-            deliveryCharge,
-            total,
-            customer: formData,
-        });
-        setIsSubmitted(true);
+        setIsSubmitting(true);
+        setErrorMessage("");
+
+        try {
+            const { fbp, fbc, sourceUrl } = getMetaBrowserContext();
+            const eventId = `order_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+            const res = await fetch("/api/order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    eventId,
+                    productName,
+                    size: selectedSize,
+                    quantity,
+                    price,
+                    deliveryCharge,
+                    total,
+                    customer: {
+                        name: formData.name,
+                        phone: formData.phone,
+                        address: formData.address,
+                        area: formData.deliveryArea === "inside" ? "Inside Dhaka" : "Outside Dhaka",
+                    },
+                    fbp,
+                    fbc,
+                    sourceUrl,
+                    source: "Main Store",
+                }),
+            });
+
+            if (res.ok) {
+                fireInitiateCheckout({
+                    contentName: productName,
+                    value: total,
+                    eventId,
+                });
+                setIsSubmitted(true);
+            } else {
+                setErrorMessage("অর্ডার সম্পন্ন করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
+            }
+        } catch {
+            setErrorMessage("নেটওয়ার্ক সমস্যা। দয়া করে ইন্টারনেট সংযোগ চেক করুন।");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const resetForm = () => {
         setIsSubmitted(false);
         setIsModalOpen(false);
+        setErrorMessage("");
         setFormData({ name: "", phone: "", address: "", deliveryArea: "inside" });
         setQuantity(1);
     };
@@ -245,11 +284,16 @@ export default function ProductPurchaseSection({
                                     </div>
                                 </div>
 
+                                {errorMessage && (
+                                    <p className="text-xs font-medium text-red-600">{errorMessage}</p>
+                                )}
+
                                 <button
                                     type="submit"
-                                    className="flex h-12 w-full cursor-pointer items-center justify-center bg-[#121212] text-xs font-semibold tracking-widest uppercase text-white transition-colors hover:bg-[#C5A059] hover:text-black"
+                                    disabled={isSubmitting}
+                                    className="flex h-12 w-full cursor-pointer items-center justify-center bg-[#121212] text-xs font-semibold tracking-widest uppercase text-white transition-colors hover:bg-[#C5A059] hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    অর্ডার নিশ্চিত করুন (CONFIRM ORDER)
+                                    {isSubmitting ? "অর্ডার প্রক্রিয়াধীন..." : "অর্ডার নিশ্চিত করুন (CONFIRM ORDER)"}
                                 </button>
                             </form>
                         ) : (

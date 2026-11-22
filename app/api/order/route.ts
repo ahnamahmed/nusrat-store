@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { sendMetaCapiEvent } from "@/lib/metaCapi";
+import crypto from "crypto";
+import { createOrderConfirmationToken } from "@/lib/orderToken";
 
 export async function POST(req: Request) {
     try {
@@ -19,37 +20,57 @@ export async function POST(req: Request) {
             timeStyle: "short",
         });
 
-        // 1. Trigger Meta Conversions API (CAPI) Server-Side Purchase Event
-        if (data.eventId) {
-            await sendMetaCapiEvent({
-                eventName: "Purchase",
-                eventId: data.eventId,
-                sourceUrl: headers.get("referer") || "https://nusratpanjabi.com/exclusive",
-                clientIp,
-                clientUserAgent,
-                customer: {
-                    phone: data.customer?.phone,
-                    name: data.customer?.name,
-                },
-                customData: {
-                    currency: "BDT",
-                    value: Number(data.total),
-                    content_name: data.productName,
-                    content_type: "product",
-                },
-            }).catch((err) => console.error("Meta CAPI tracking error:", err));
-        }
+        const rawEventId = typeof data.eventId === "string" && data.eventId.trim()
+            ? data.eventId.trim()
+            : crypto.randomUUID();
+        const orderId = rawEventId.startsWith("order_")
+            ? rawEventId.slice("order_".length)
+            : rawEventId;
 
-        // 2. Alert Telegram Bot
+        const productName = data.productName || data.productFullName || "Order";
+        const firstName = data.customer?.name?.trim().split(/\s+/)[0] || "";
+        const district = data.customer?.district || data.customer?.area || "";
+        const sourceUrl =
+            (typeof data.sourceUrl === "string" && data.sourceUrl) ||
+            headers.get("referer") ||
+            "https://nusratpanjabi.com";
+
+        // Alert Telegram Bot with signed Meta Purchase confirmation button
         const botToken = process.env.TELEGRAM_BOT_TOKEN;
         const chatId = process.env.TELEGRAM_CHAT_ID;
 
         if (botToken && chatId) {
+            const token = createOrderConfirmationToken(
+                {
+                    orderId,
+                    phone: data.customer?.phone || "",
+                    firstName,
+                    district,
+                    amount: Number(data.total) || 0,
+                    fbp: typeof data.fbp === "string" ? data.fbp : undefined,
+                    fbc: typeof data.fbc === "string" ? data.fbc : undefined,
+                    ip: clientIp || undefined,
+                    ua: clientUserAgent ? clientUserAgent.slice(0, 250) : undefined,
+                    sourceUrl,
+                },
+                botToken
+            );
+
+            const host =
+                headers.get("x-forwarded-host") ||
+                headers.get("host") ||
+                new URL(req.url).host;
+            const proto =
+                headers.get("x-forwarded-proto") ||
+                (host.includes("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+            const confirmUrl = `${proto}://${host}/api/meta/confirm-purchase?token=${encodeURIComponent(token)}`;
+
             const message = `
 🛍️ <b>NEW LANDING PAGE ORDER!</b>
 ━━━━━━━━━━━━━━━━━━━━
-📦 <b>Item:</b> ${data.productName}
-🎨 <b>Color:</b> ${data.color || "Standard"}
+🆔 <b>Order ID:</b> <code>${orderId}</code>
+📦 <b>Item:</b> ${productName}
+🎨 <b>Color:</b> ${data.color || data.productColor || "Standard"}
 📏 <b>Size:</b> ${data.size} ${data.quantity ? `(${data.quantity} pcs)` : ""}
 💵 <b>Total:</b> ৳${data.total} (COD)
 
@@ -66,11 +87,21 @@ export async function POST(req: Request) {
                     chat_id: chatId,
                     text: message,
                     parse_mode: "HTML",
+                    reply_markup: {
+                        inline_keyboard: [
+                            [
+                                {
+                                    text: "✅ Confirm Order & Send Purchase",
+                                    url: confirmUrl,
+                                },
+                            ],
+                        ],
+                    },
                 }),
             }).catch((err) => console.error("Telegram notification error:", err));
         }
 
-        return NextResponse.json({ success: true });
+        return NextResponse.json({ success: true, orderId });
     } catch (error) {
         console.error("Order error:", error);
         return NextResponse.json({ success: false }, { status: 500 });

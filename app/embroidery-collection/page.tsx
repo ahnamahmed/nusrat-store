@@ -5,6 +5,7 @@ import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
+import { getMetaBrowserContext, fireInitiateCheckout } from "@/lib/metaPixel";
 
 interface ProductItem {
     id: string;
@@ -178,6 +179,7 @@ export default function ExclusiveFunnelPage() {
         }
 
         try {
+            const { fbp, fbc, sourceUrl } = getMetaBrowserContext();
             const payload = {
                 eventId,
                 productName: selectedProduct.name,
@@ -192,6 +194,9 @@ export default function ExclusiveFunnelPage() {
                     address: customerAddress,
                     area: deliveryArea === "inside" ? "Inside Dhaka" : "Outside Dhaka",
                 },
+                fbp,
+                fbc,
+                sourceUrl,
                 website_hp: honeypot, // Honeypot validation
                 source: "High-Converting Sales Funnel",
             };
@@ -203,19 +208,11 @@ export default function ExclusiveFunnelPage() {
             });
 
             if (res.ok) {
-                // Trigger Meta Purchase tracking ONLY upon successful order creation
-                if (typeof window !== "undefined" && (window as any).fbq) {
-                    (window as any).fbq(
-                        "track",
-                        "Purchase",
-                        {
-                            content_name: selectedProduct.name,
-                            currency: "BDT",
-                            value: grandTotal,
-                        },
-                        { eventID: eventId }
-                    );
-                }
+                fireInitiateCheckout({
+                    contentName: selectedProduct.name,
+                    value: grandTotal,
+                    eventId,
+                });
                 setOrderComplete(true);
             } else {
                 setErrorMessage("অর্ডার সম্পন্ন করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
