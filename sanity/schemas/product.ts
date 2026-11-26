@@ -53,6 +53,13 @@ export const product = defineType({
       description: "Show this product on the Best Selling page",
     }),
     defineField({
+      name: "isFeatured",
+      title: "Feature on Homepage",
+      type: "boolean",
+      initialValue: false,
+      description: "Show this product in the Signature Collection featured section on the homepage",
+    }),
+    defineField({
       name: 'tags',
       title: 'Tags',
       type: 'array',

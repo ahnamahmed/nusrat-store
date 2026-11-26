@@ -26,6 +26,7 @@ export function urlFor(source: any) {
 }
 
 const PRODUCT_GROQ_FIELDS = `
+  _id,
   "slug": slug.current,
   name,
   nameBn,
@@ -87,6 +88,58 @@ export async function getProductBySlug(slug: string): Promise<ShopProduct | null
   // Fallback to static product
   const fallbackProduct = SHOP_PRODUCTS.find((p) => p.slug === slug)
   return fallbackProduct || null
+}
+
+export async function getFeaturedJubbaProduct(): Promise<ShopProduct> {
+  try {
+    const featured = await sanityClient.fetch<ShopProduct | null>(
+      `*[_type == "product" && (!defined(inStock) || inStock == true) && isFeatured == true] | order(_createdAt desc)[0] {
+        ${PRODUCT_GROQ_FIELDS}
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    )
+
+    if (featured) {
+      return featured
+    }
+
+    const sandProduct = await sanityClient.fetch<ShopProduct | null>(
+      `*[_type == "product" && (!defined(inStock) || inStock == true) && (name match "*Sand*" || title match "*Sand*" || slug.current match "*sand*")] | order(_createdAt desc)[0] {
+        ${PRODUCT_GROQ_FIELDS}
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    )
+
+    if (sandProduct) {
+      return sandProduct
+    }
+
+    const fallbackSanityJubba = await sanityClient.fetch<ShopProduct | null>(
+      `*[_type == "product" && (!defined(inStock) || inStock == true) && (lower(category) match "thobe*" || lower(categorySlug) match "thobe*" || lower(name) match "*jubba*")] | order(_createdAt desc)[0] {
+        ${PRODUCT_GROQ_FIELDS}
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    )
+
+    if (fallbackSanityJubba) {
+      return fallbackSanityJubba
+    }
+  } catch (error) {
+    console.warn("Could not fetch featured Jubba product from Sanity CMS:", error)
+  }
+
+  return (
+    SHOP_PRODUCTS.find(
+      (p) => p.name.toLowerCase().includes("sand") || p.slug.toLowerCase().includes("sand")
+    ) ||
+    SHOP_PRODUCTS.find(
+      (p) => p.categorySlug === "thobe" || p.name.toLowerCase().includes("jubba")
+    ) ||
+    SHOP_PRODUCTS[0]
+  )
 }
 
 export async function getAllProductSlugs(): Promise<string[]> {
@@ -169,5 +222,47 @@ export async function getProductPageReviews(
 
   const ordered = [...matching, ...general, ...other]
   return ordered.slice(0, limit)
+}
+
+const JUBBA_DISPLAY_ORDER = [
+  "charcoal black",
+  "pure white",
+  "sand stone",
+  "cream",
+  "navy blue",
+  "sand beige",
+  "deep teal",
+  "brown",
+  "ash grey",
+]
+
+function getJubbaSortRank(name: string, slug: string): number {
+  const haystack = `${name} ${slug}`.toLowerCase()
+  const idx = JUBBA_DISPLAY_ORDER.findIndex((color) => haystack.includes(color))
+  return idx === -1 ? JUBBA_DISPLAY_ORDER.length : idx
+}
+
+export async function getJubbaLandingProducts(): Promise<ShopProduct[]> {
+  try {
+    const products = await sanityClient.fetch<ShopProduct[]>(
+      `*[_type == "product" && (!defined(inStock) || inStock == true) && (lower(category) match "thobe*" || lower(categorySlug) match "thobe*" || lower(name) match "*jubba*" || lower(name) match "*thobe*")] | order(_createdAt desc) {
+        ${PRODUCT_GROQ_FIELDS}
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    )
+
+    if (products && products.length > 0) {
+      return [...products].sort(
+        (a, b) => getJubbaSortRank(a.name, a.slug) - getJubbaSortRank(b.name, b.slug)
+      )
+    }
+  } catch (error) {
+    console.warn("Could not fetch Jubba landing products from Sanity CMS:", error)
+  }
+
+  return SHOP_PRODUCTS.filter(
+    (p) => p.categorySlug === "thobe" || p.name.toLowerCase().includes("jubba")
+  ).sort((a, b) => getJubbaSortRank(a.name, a.slug) - getJubbaSortRank(b.name, b.slug))
 }
 

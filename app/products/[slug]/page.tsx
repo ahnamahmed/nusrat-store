@@ -3,8 +3,6 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { getAllProductSlugs, getProductBySlug, getShopProducts } from "@/lib/sanity";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductPurchaseSection from "@/components/product/ProductPurchaseSection";
@@ -66,8 +64,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
     return (
         <main className="min-h-screen w-full bg-white pt-[102px]">
-            <Navbar />
-
             {/* Main Split Section: Sticky Gallery (Left) & Purchase Specs (Right) */}
             <section className="mx-auto w-full max-w-[1200px] px-5 py-10 min-[810px]:px-6 min-[1200px]:px-10">
                 <div className="grid grid-cols-1 gap-12 min-[1200px]:grid-cols-2">
@@ -139,9 +135,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                             </div>
                         </div>
 
-                        {/* Interactive Size Selector & COD Checkout Modal */}
+                        {/* Interactive Size Selector & Checkout Navigation */}
                         <ProductPurchaseSection
+                            productSlug={product.slug}
                             productName={product.name}
+                            productImage={product.frontImage}
                             price={product.price}
                             availableSizes={product.sizes || [40, 42, 44, 46, 48]}
                         />
@@ -228,8 +226,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
             {/* FAQ Section */}
             <ProductFaq />
-
-            <Footer />
         </main>
     );
 }

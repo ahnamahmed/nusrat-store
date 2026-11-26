@@ -18,6 +18,7 @@ interface CapiEventPayload {
     customData: {
         currency: string;
         value: number;
+        content_ids?: string[];
         content_name?: string;
         content_type?: string;
     };

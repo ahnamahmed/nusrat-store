@@ -49,3 +49,21 @@ export function fireInitiateCheckout(params: {
         fbq("track", "InitiateCheckout", eventData);
     }
 }
+
+export function fireAddToCart(params: {
+    contentIds: string[];
+    contentName: string;
+    value: number;
+}) {
+    if (typeof window === "undefined") return;
+    const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+    if (!fbq) return;
+
+    fbq("track", "AddToCart", {
+        content_ids: params.contentIds,
+        content_name: params.contentName,
+        content_type: "product",
+        currency: "BDT",
+        value: params.value,
+    });
+}

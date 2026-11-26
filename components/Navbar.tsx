@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useCart } from "@/context/CartContext";
 
 interface CollectionItem {
     label: string;
@@ -34,6 +35,7 @@ const COLLECTION_ITEMS: CollectionItem[] = [
 ];
 
 export function Navbar() {
+    const { totalItems, openDrawer } = useCart();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [mobileCollectionsOpen, setMobileCollectionsOpen] = useState(false);
     const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
@@ -243,17 +245,23 @@ export function Navbar() {
 
                     <div className="h-5 w-[1px] bg-[#ededed]" />
 
-                    <Link
-                        href="/shop/all"
+                    <button
+                        type="button"
+                        onClick={openDrawer}
                         aria-label="Cart"
-                        className="flex h-10 w-10 items-center justify-center text-[#121212] transition-colors hover:text-gold"
+                        className="relative flex h-10 w-10 cursor-pointer items-center justify-center text-[#121212] transition-colors hover:text-gold"
                     >
                         <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
                             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                             <path d="M3 6h18" />
                             <path d="M16 10a4 4 0 0 1-8 0" />
                         </svg>
-                    </Link>
+                        {totalItems > 0 && (
+                            <span className="absolute -right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C5A059] px-1 text-[10px] font-bold text-[#121212]">
+                                {totalItems}
+                            </span>
+                        )}
+                    </button>
 
                     {/* Mobile Hamburger Button */}
                     <button

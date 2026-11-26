@@ -7,6 +7,8 @@ export interface OrderConfirmationPayload {
     firstName?: string;
     district?: string;
     amount: number;
+    contentIds?: string[];
+    productSlug?: string;
     fbp?: string;
     fbc?: string;
     ip?: string;

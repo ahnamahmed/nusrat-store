@@ -4,6 +4,8 @@ import { Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from "@vercel/analytics/next"
+import { SiteShell } from "@/components/SiteShell";
+import { CartProvider } from "@/context/CartContext";
 
 const hindSiliguri = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
@@ -50,7 +52,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorantSC.variable} ${geist.variable} ${hindSiliguri.variable}`}>
       <body className="bg-white text-[#121212] font-sans antialiased selection:bg-[#121212] selection:text-white">
-        {children}
+        <CartProvider>
+          <SiteShell>{children}</SiteShell>
+        </CartProvider>
         <SpeedInsights />
         <Analytics />
       </body>

@@ -1,6 +1,6 @@
 export default function TermsPage() {
     return (
-        <main className="mx-auto max-w-3xl px-4 py-12 text-[#121212]">
+        <main className="mx-auto w-full max-w-3xl overflow-x-hidden px-4 pt-28 pb-16 text-[#121212] sm:px-6 sm:pt-32 sm:pb-20">
             <h1 className="font-serif text-3xl font-bold">Terms & Conditions</h1>
             <p className="mt-2 text-xs text-[#777]">Last updated: October 2026</p>
 
@@ -22,7 +22,8 @@ export default function TermsPage() {
                 <section>
                     <h2 className="text-base font-bold text-[#121212]">3. Pricing & Payment</h2>
                     <p className="mt-1">
-                        All prices are listed in Bangladeshi Taka (BDT). We currently operate on **Cash on Delivery (COD)**, allowing you to inspect your parcel upon delivery before making payment to the courier agent.
+                        All prices are listed in Bangladeshi Taka (BDT). We currently operate on{" "}
+                        <strong>Cash on Delivery (COD)</strong>, allowing you to inspect your parcel upon delivery before making payment to the courier agent.
                     </p>
                 </section>
 

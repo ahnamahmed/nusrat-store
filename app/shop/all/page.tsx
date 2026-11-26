@@ -1,6 +1,4 @@
 // app/shop/all/page.tsx
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import ShopCatalog from "@/components/ShopCatalog";
 import { getShopProducts } from "@/lib/sanity";
 
@@ -15,9 +13,7 @@ export default async function ShopAllPage() {
 
     return (
         <main className="min-h-screen w-full bg-white pt-[102px]">
-            <Navbar />
             <ShopCatalog initialCategory="all" products={products} />
-            <Footer />
         </main>
     );
 }

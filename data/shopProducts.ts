@@ -1,6 +1,7 @@
 // data/shopProducts.ts
 
 export interface ShopProduct {
+    _id?: string;
     slug: string;
     name: string;
     nameBn?: string;

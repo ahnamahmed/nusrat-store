@@ -44,9 +44,3 @@ h2,
 .font-serif-sc {
   font-family: var(--font-cormorant), serif;
 }
-
-.bg-noise {
-  background-image: url("https://framerusercontent.com/images/rR6HYXBrMmX4cRpXfXUOvpvpB0.png");
-  background-size: 100px auto;
-  background-repeat: repeat;
-}

@@ -20,20 +20,40 @@ export async function POST(req: Request) {
             timeStyle: "short",
         });
 
+        const orderNumber =
+            (typeof data.order_number === "string" && data.order_number.trim()) ||
+            `NP-${crypto.randomInt(1000, 10000)}`;
         const rawEventId = typeof data.eventId === "string" && data.eventId.trim()
             ? data.eventId.trim()
-            : crypto.randomUUID();
+            : orderNumber;
         const orderId = rawEventId.startsWith("order_")
             ? rawEventId.slice("order_".length)
             : rawEventId;
 
         const productName = data.productName || data.productFullName || "Order";
+        const isCollection03 = data.collection === "embroidery-collection-03";
+        const deliveryCharge = isCollection03
+            ? 0
+            : Number(data.deliveryCharge ?? data.delivery_charge ?? 0);
+        const totalAmount = Number(data.total ?? data.total_amount ?? 0);
         const firstName = data.customer?.name?.trim().split(/\s+/)[0] || "";
         const district = data.customer?.district || data.customer?.area || "";
         const sourceUrl =
             (typeof data.sourceUrl === "string" && data.sourceUrl) ||
             headers.get("referer") ||
-            "https://nusratpanjabi.com";
+            "https://nusratpunjabi.com";
+
+        const contentIds = Array.isArray(data.items) && data.items.length > 0
+            ? Array.from(
+                new Set(
+                    (data.items as Array<{ slug?: string }>)
+                        .map((item) => item.slug?.trim())
+                        .filter((slug): slug is string => Boolean(slug))
+                )
+            )
+            : typeof data.productSlug === "string" && data.productSlug.trim()
+                ? [data.productSlug.trim()]
+                : undefined;
 
         // Alert Telegram Bot with signed Meta Purchase confirmation button
         const botToken = process.env.TELEGRAM_BOT_TOKEN;
@@ -46,7 +66,8 @@ export async function POST(req: Request) {
                     phone: data.customer?.phone || "",
                     firstName,
                     district,
-                    amount: Number(data.total) || 0,
+                    amount: totalAmount,
+                    contentIds: contentIds && contentIds.length > 0 ? contentIds : undefined,
                     fbp: typeof data.fbp === "string" ? data.fbp : undefined,
                     fbc: typeof data.fbc === "string" ? data.fbc : undefined,
                     ip: clientIp || undefined,
@@ -65,14 +86,23 @@ export async function POST(req: Request) {
                 (host.includes("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
             const confirmUrl = `${proto}://${host}/api/meta/confirm-purchase?token=${encodeURIComponent(token)}`;
 
+            const hasMultiItems = Array.isArray(data.items) && data.items.length > 0;
+            const itemsSummary = hasMultiItems
+                ? (data.items as Array<{ title?: string; size?: string; qty?: number; price?: number }>)
+                    .map(
+                        (item) =>
+                            `• ${item.title || "Item"} — Size: ${item.size || "-"} × ${item.qty || 1} (৳${(Number(item.price) || 0) * (Number(item.qty) || 1)})`
+                    )
+                    .join("\n")
+                : `📦 <b>Item:</b> ${productName}\n🎨 <b>Color:</b> ${data.color || data.productColor || "Standard"}\n📏 <b>Size:</b> ${data.size} ${data.quantity ? `(${data.quantity} pcs)` : ""}`;
+
             const message = `
-🛍️ <b>NEW LANDING PAGE ORDER!</b>
+🛍️ <b>NEW ${hasMultiItems ? "CART" : "LANDING PAGE"} ORDER!</b>
 ━━━━━━━━━━━━━━━━━━━━
-🆔 <b>Order ID:</b> <code>${orderId}</code>
-📦 <b>Item:</b> ${productName}
-🎨 <b>Color:</b> ${data.color || data.productColor || "Standard"}
-📏 <b>Size:</b> ${data.size} ${data.quantity ? `(${data.quantity} pcs)` : ""}
-💵 <b>Total:</b> ৳${data.total} (COD)
+🆔 <b>Order ID:</b> <code>${orderNumber}</code> (${orderId})
+${itemsSummary}
+🚚 <b>Delivery:</b> ${deliveryCharge === 0 ? "ফ্রি (৳0)" : `৳${deliveryCharge}`}
+💵 <b>Total:</b> ৳${totalAmount} (COD)
 
 👤 <b>Customer:</b> ${data.customer?.name}
 📞 <b>Phone:</b> <code>${data.customer?.phone}</code>
@@ -101,7 +131,7 @@ export async function POST(req: Request) {
             }).catch((err) => console.error("Telegram notification error:", err));
         }
 
-        return NextResponse.json({ success: true, orderId });
+        return NextResponse.json({ success: true, orderId, order_number: orderNumber });
     } catch (error) {
         console.error("Order error:", error);
         return NextResponse.json({ success: false }, { status: 500 });

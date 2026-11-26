@@ -138,11 +138,21 @@ export async function GET(req: Request) {
         });
     }
 
-    const eventId = `order_${payload.orderId}`;
+    const eventId =
+        payload.orderId.startsWith("order_") || payload.orderId.startsWith("NP-")
+            ? payload.orderId
+            : `order_${payload.orderId}`;
+    const resolvedContentIds =
+        Array.isArray(payload.contentIds) && payload.contentIds.length > 0
+            ? payload.contentIds
+            : payload.productSlug
+                ? [payload.productSlug]
+                : undefined;
+
     const capiResult = await sendMetaCapiEvent({
         eventName: "Purchase",
         eventId,
-        sourceUrl: payload.sourceUrl || "https://nusratpanjabi.com",
+        sourceUrl: payload.sourceUrl || "https://nusratpunjabi.com",
         clientIp: payload.ip,
         clientUserAgent: payload.ua,
         fbp: payload.fbp,
@@ -156,6 +166,7 @@ export async function GET(req: Request) {
         customData: {
             currency: "BDT",
             value: Number(payload.amount) || 0,
+            ...(resolvedContentIds ? { content_ids: resolvedContentIds } : {}),
             content_type: "product",
         },
     });

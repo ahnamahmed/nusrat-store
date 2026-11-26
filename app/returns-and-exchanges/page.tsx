@@ -1,7 +1,7 @@
 // app/refund-policy/page.tsx
 export default function RefundPolicyPage() {
     return (
-        <main className="mx-auto max-w-3xl px-4 py-12 text-[#121212]">
+        <main className="mx-auto w-full max-w-3xl overflow-x-hidden px-4 pt-28 pb-16 text-[#121212] sm:px-6 sm:pt-32 sm:pb-20">
             <h1 className="font-serif text-3xl font-bold">Return & Refund Policy</h1>
             <p className="mt-2 text-xs text-[#777]">Last updated: October 2026</p>
 
