@@ -91,6 +91,7 @@ export default function ProductAccordion({
                 <div className="space-y-1 text-[15px] font-light leading-[1.6] text-[#4b4b4b]">
                     <p>• <strong>ঢাকার ভেতরে:</strong> ডেলিভারি চার্জ ৳৮০ (২-৩ কার্যদিবস)</p>
                     <p>• <strong>ঢাকার বাইরে:</strong> ডেলিভারি চার্জ ৳১১০ (৩-৫ কার্যদিবস)</p>
+                    <p>• <strong>২ দিনের সহজ এক্সচেঞ্জ:</strong> সাইজ বা ফিট সমস্যা হলে ডেলিভারির ২ দিনের মধ্যে সহজ এক্সচেঞ্জ সুবিধা।</p>
                     <p className="pt-1 text-xs text-[#8f8f8f]">
                         *সারা দেশে ক্যাশ অন ডেলিভারি সুবিধা রয়েছে। পার্সেল ডেলিভারি ম্যানের সামনে দেখে বুঝে নেওয়ার সুযোগ পাবেন।
                     </p>

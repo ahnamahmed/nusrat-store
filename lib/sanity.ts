@@ -108,3 +108,66 @@ export async function getAllProductSlugs(): Promise<string[]> {
   return SHOP_PRODUCTS.map((p) => p.slug)
 }
 
+export interface SanityReview {
+  _id: string
+  customerName: string
+  reviewText: string
+  rating: number
+  category: 'all' | 'jubba' | 'panjabi'
+  purchasedItem?: string
+  featured?: boolean
+  sortOrder?: number
+}
+
+export async function getReviews(): Promise<SanityReview[]> {
+  try {
+    const reviews = await sanityClient.fetch<SanityReview[]>(
+      `*[_type == "review"] | order(coalesce(sortOrder, 999999) asc, _createdAt desc) {
+        _id,
+        customerName,
+        reviewText,
+        "rating": coalesce(rating, 5),
+        "category": coalesce(category, "all"),
+        purchasedItem,
+        "featured": coalesce(featured, true),
+        sortOrder
+      }`,
+      {},
+      { next: { revalidate: 60 } }
+    )
+    return reviews || []
+  } catch (error) {
+    console.warn("Could not fetch reviews from Sanity CMS:", error)
+    return []
+  }
+}
+
+export async function getHomepageReviews(): Promise<SanityReview[]> {
+  const allReviews = await getReviews()
+  if (allReviews.length === 0) return []
+  return allReviews.filter((r) => r.featured !== false)
+}
+
+export async function getProductPageReviews(
+  productCategory?: string,
+  productName?: string,
+  limit = 6
+): Promise<SanityReview[]> {
+  const allReviews = await getReviews()
+  if (allReviews.length === 0) return []
+
+  const normalizedCat = productCategory?.trim().toLowerCase() || ""
+  const isJubba =
+    normalizedCat === "thobe" ||
+    normalizedCat === "jubba" ||
+    Boolean(productName?.toLowerCase().includes("jubba"))
+  const targetCategory: 'jubba' | 'panjabi' = isJubba ? 'jubba' : 'panjabi'
+
+  const matching = allReviews.filter((r) => r.category === targetCategory)
+  const general = allReviews.filter((r) => r.category === 'all')
+  const other = allReviews.filter((r) => r.category !== targetCategory && r.category !== 'all')
+
+  const ordered = [...matching, ...general, ...other]
+  return ordered.slice(0, limit)
+}
+

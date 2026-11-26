@@ -123,19 +123,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                                 <svg className="h-4 w-4 text-[#C5A059]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                 </svg>
-                                <span>Safe Payment</span>
+                                <span>Cash-on-delivery</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <svg className="h-4 w-4 text-[#C5A059]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
                                 </svg>
-                                <span>Free Shipping</span>
+                                <span>2-DAY EASY EXCHANGE</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <svg className="h-4 w-4 text-[#C5A059]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
-                                <span>Delivery in 2-5 days</span>
+                                <span>Delivery in 2-3 days</span>
                             </div>
                         </div>
 
@@ -162,12 +162,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             </section>
 
             {/* Editorial Parallax Statement */}
-            <section className="relative flex h-[50vh] w-full items-center justify-center overflow-hidden bg-black text-center text-white">
-                <img
-                    src="https://framerusercontent.com/images/Wg8myZVK5Mxw0zGEgVFDte0NX0.jpg"
-                    alt="Brand Ethos"
-                    className="absolute inset-0 h-full w-full object-cover opacity-40"
-                />
+            <section
+                className="relative flex h-[50vh] w-full items-center justify-center overflow-hidden border-b border-neutral-800 bg-black bg-cover bg-center bg-scroll md:bg-fixed text-center text-white"
+                style={{
+                    backgroundImage:
+                        'url("https://framerusercontent.com/images/Wg8myZVK5Mxw0zGEgVFDte0NX0.jpg")',
+                }}
+                aria-label="Brand Ethos"
+            >
+                <div className="absolute inset-0 bg-black/55" />
                 <div className="relative z-10 px-5">
                     <h2 className="font-serif-sc text-3xl font-light uppercase tracking-wider min-[810px]:text-5xl">
                         Handcrafted with precision &amp;<br />timeless Arabian tailoring.
@@ -176,7 +179,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             </section>
 
             {/* Customer Testimonials Grid */}
-            <CustomerReviews />
+            <CustomerReviews category={product.category} productName={product.name} />
 
             {/* Related Products: More For You */}
             <section className="mx-auto w-full max-w-[1200px] px-5 py-24 min-[810px]:px-6 min-[1200px]:px-10">

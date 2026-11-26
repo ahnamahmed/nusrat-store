@@ -1,12 +1,57 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { getMetaBrowserContext, fireInitiateCheckout } from "@/lib/metaPixel";
 
 interface ProductPurchaseSectionProps {
     productName: string;
     price: number;
     availableSizes?: (string | number)[];
+}
+
+const JUBBA_HEIGHT_BY_LENGTH: Record<string, string> = {
+    "52": "৫'৩\"–৫'৫\"",
+    "54": "৫'৬\"–৫'৭\"",
+    "56": "৫'৮\"–৫'১০\"",
+    "58": "৫'১১\"+",
+};
+
+const JUBBA_CHEST_BY_FIT: Record<string, string> = {
+    S: "৪০–৪২ ইঞ্চি",
+    M: "৪২–৪৪ ইঞ্চি",
+    L: "৪৪–৪৬ ইঞ্চি",
+    XL: "৪৬–৪৮ ইঞ্চি",
+};
+
+const PANJABI_HEIGHT_BY_SIZE: Record<number, string> = {
+    40: "৫'৪\"–৫'৫\"",
+    42: "৫'৬\"–৫'৭\"",
+    44: "৫'৮\"–৫'৯\"",
+    46: "৫'১০\"–৫'১১\"",
+    48: "৬'০\"+",
+};
+
+function getSizeHelperText(size: string | number): string | null {
+    const label = String(size).trim();
+    if (!label) return null;
+
+    const jubbaMatch = label.match(/^(52|54|56|58)(?:\s*[-–]\s*(S|M|L|XL))?$/i);
+    if (jubbaMatch) {
+        const length = jubbaMatch[1];
+        const fit = jubbaMatch[2]?.toUpperCase();
+        const height = JUBBA_HEIGHT_BY_LENGTH[length] || "";
+        const chest = fit ? JUBBA_CHEST_BY_FIT[fit] : "৪২–৪৬ ইঞ্চি (আমিরাতি ফিট)";
+        return `সাইজ ${label}: উচ্চতা ${height} | বডি ${chest} | লম্বা ${length} ইঞ্চি`;
+    }
+
+    const numericSize = Number(label);
+    if (!Number.isNaN(numericSize) && numericSize >= 38 && numericSize <= 50) {
+        const height = PANJABI_HEIGHT_BY_SIZE[numericSize];
+        const heightPart = height ? `উচ্চতা ${height} | ` : "";
+        return `সাইজ ${label}: ${heightPart}বডি ${numericSize}–${numericSize + 2} ইঞ্চি | ঝুল ${numericSize} ইঞ্চি`;
+    }
+
+    return null;
 }
 
 export default function ProductPurchaseSection({
@@ -20,6 +65,25 @@ export default function ProductPurchaseSection({
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
+    const [showStickyBar, setShowStickyBar] = useState(false);
+    const orderButtonRef = useRef<HTMLButtonElement | null>(null);
+
+    useEffect(() => {
+        const target = orderButtonRef.current;
+        if (!target || typeof IntersectionObserver === "undefined") return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                setShowStickyBar(!entry.isIntersecting);
+            },
+            { threshold: 0 }
+        );
+
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, []);
+
+    const sizeHelperText = getSizeHelperText(selectedSize);
 
     // Form State
     const [formData, setFormData] = useState({
@@ -117,6 +181,11 @@ export default function ProductPurchaseSection({
                         );
                     })}
                 </div>
+                {sizeHelperText && (
+                    <p className="border-l-2 border-[#C5A059] bg-[#FAF8F5] px-3 py-2 text-xs text-[#2c2c2c]">
+                        <span className="font-semibold text-[#C5A059]">মাপ:</span> {sizeHelperText}
+                    </p>
+                )}
             </div>
 
             {/* Quantity & Order Button */}
@@ -142,13 +211,35 @@ export default function ProductPurchaseSection({
 
                 {/* Action Button */}
                 <button
+                    ref={orderButtonRef}
                     type="button"
                     onClick={() => setIsModalOpen(true)}
-                    className="flex h-12 flex-1 cursor-pointer items-center justify-center bg-[#121212] px-6 text-xs font-semibold tracking-[0.16em] uppercase text-white transition-colors duration-200 hover:bg-[#C5A059] hover:text-black"
+                    className="flex min-h-[48px] w-full cursor-pointer items-center justify-center bg-[#121212] px-6 py-4 text-xs font-semibold tracking-[0.16em] uppercase text-white transition-colors duration-200 hover:bg-[#C5A059] hover:text-black sm:h-12 sm:flex-1 md:py-0"
                 >
                     ORDER NOW (CASH ON DELIVERY)
                 </button>
             </div>
+
+            {/* Sticky Mobile Checkout Bar */}
+            {showStickyBar && !isModalOpen && (
+                <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[#ededed] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-xs md:hidden">
+                    <div className="flex flex-col">
+                        <span className="text-base font-bold text-[#121212]">
+                            ৳{price.toLocaleString()}
+                        </span>
+                        <span className="text-[11px] font-medium text-[#C5A059]">
+                            সাইজ: {selectedSize}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setIsModalOpen(true)}
+                        className="flex h-11 flex-1 max-w-[220px] cursor-pointer items-center justify-center bg-[#121212] px-4 text-xs font-semibold tracking-[0.14em] uppercase text-white transition-colors duration-200 hover:bg-[#C5A059] hover:text-black"
+                    >
+                        ORDER NOW (COD)
+                    </button>
+                </div>
+            )}
 
             {/* Cash on Delivery Modal */}
             {isModalOpen && (
