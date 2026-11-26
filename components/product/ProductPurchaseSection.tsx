@@ -48,7 +48,7 @@ export default function ProductPurchaseSection({
                 body: JSON.stringify({
                     eventId,
                     productName,
-                    size: selectedSize,
+                    size: String(selectedSize),
                     quantity,
                     price,
                     deliveryCharge,

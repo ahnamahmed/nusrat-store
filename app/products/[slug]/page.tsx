@@ -150,6 +150,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                         <ProductAccordion
                             description={product.description}
                             fabricDetails={product.fabricDetails}
+                            materialsAndCare={product.materialsAndCare}
+                            shippingInfo={product.shippingInfo}
+                            sizeChart={product.sizeChart}
+                            sizes={product.sizes}
+                            category={product.category}
+                            productName={product.name}
                         />
                     </div>
                 </div>

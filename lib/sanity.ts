@@ -10,7 +10,7 @@ export const sanityClient = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: false,
+  useCdn: true,
 })
 
 // Alias export for convenience
@@ -39,6 +39,9 @@ const PRODUCT_GROQ_FIELDS = `
   "gallery": coalesce(gallery[].asset->url, []),
   description,
   fabricDetails,
+  materialsAndCare,
+  shippingInfo,
+  sizeChart,
   "sizes": coalesce(sizes, [40, 42, 44, 46]),
   "inStock": coalesce(inStock, true)
 `

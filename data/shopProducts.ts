@@ -14,6 +14,9 @@ export interface ShopProduct {
     gallery?: string[];
     description?: string;
     fabricDetails?: string;
+    materialsAndCare?: string;
+    shippingInfo?: string;
+    sizeChart?: string;
     sizes?: (string | number)[];
     inStock?: boolean;
 }
