@@ -553,7 +553,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         }
     };
 
-    const heroImage = "/products/jubba-cover.jpeg";
+    const heroImage = "/products/jubba-cover.jpg";
 
     return (
         <div className="min-h-screen bg-[#FCFAF6] font-bengali text-[#121212] selection:bg-gold selection:text-black">
@@ -644,7 +644,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                 Breathable Fabric • Minimal Collar Stitching • Wrinkle-Free Finish
                             </p>
 
-                            <div className="relative mt-4 aspect-square w-full max-w-[300px] overflow-hidden rounded-xl border border-gold/30 bg-white p-2 shadow-md">
+                            <div className="relative mt-4 aspect-3/4 w-full max-w-[300px] overflow-hidden rounded-xl border border-gold/30 bg-white p-2 shadow-md">
                                 <div className="relative h-full w-full overflow-hidden rounded-lg">
                                     <Image
                                         src={heroImage}
@@ -653,7 +653,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                         priority
                                         sizes="300px"
                                         quality={90}
-                                        className="object-cover object-top"
+                                        className="object-cover object-center"
                                     />
                                 </div>
                             </div>
