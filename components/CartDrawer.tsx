@@ -18,8 +18,6 @@ export function CartDrawer() {
         closeDrawer,
     } = useCart();
 
-    if (!isDrawerOpen) return null;
-
     const remainingForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
     const progressPercent = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
 
@@ -28,19 +26,33 @@ export function CartDrawer() {
         router.push("/checkout?mode=cart");
     };
 
+    const handleContinueShopping = () => {
+        closeDrawer();
+        router.push("/shop/all");
+    };
+
     return (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div
+            aria-hidden={!isDrawerOpen}
+            className={`fixed inset-0 z-50 flex justify-end transition-visibility duration-300 ${
+                isDrawerOpen ? "pointer-events-auto visible" : "pointer-events-none invisible"
+            }`}
+        >
             {/* Backdrop */}
             <div
                 onClick={closeDrawer}
-                className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+                className={`fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300 ${
+                    isDrawerOpen ? "opacity-100" : "opacity-0"
+                }`}
                 aria-hidden="true"
             />
 
             {/* Slide-over Panel */}
             <aside
                 aria-label="Shopping Bag"
-                className="relative z-10 flex h-full w-full max-w-md flex-col bg-white text-[#121212] shadow-2xl"
+                className={`relative z-10 flex h-full w-full max-w-md flex-col bg-white text-[#121212] shadow-2xl transition-transform duration-300 ease-out ${
+                    isDrawerOpen ? "translate-x-0" : "translate-x-full"
+                }`}
             >
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[#ededed] px-5 py-4">
@@ -99,7 +111,7 @@ export function CartDrawer() {
                             </p>
                             <button
                                 type="button"
-                                onClick={closeDrawer}
+                                onClick={handleContinueShopping}
                                 className="mt-5 cursor-pointer border border-[#121212] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#121212] transition-colors hover:bg-[#121212] hover:text-white"
                             >
                                 CONTINUE SHOPPING

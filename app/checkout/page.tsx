@@ -1,10 +1,14 @@
 "use client";
 
-import React, { Suspense, useRef, useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getMetaBrowserContext } from "@/lib/metaPixel";
 import { CartItem, useCart } from "@/context/CartContext";
+import {
+    recordOrderSubmissionTimestamp,
+    validateCheckoutSubmission,
+} from "@/lib/checkoutProtection";
 
 const FREE_DELIVERY_THRESHOLD = 3999;
 
@@ -50,7 +54,6 @@ function CheckoutContent() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderSnapshot | null>(null);
-    const hasFiredPurchaseRef = useRef(false);
 
     const activeItems: CartItem[] = hasDirectItem
         ? [
@@ -82,12 +85,18 @@ function CheckoutContent() {
             return;
         }
 
-        const cleanPhone = phone.replace(/\D/g, "").replace(/^88/, "");
-        const phoneRegex = /^01[3-9]\d{8}$/;
-        if (!phoneRegex.test(cleanPhone)) {
-            setErrorMessage("অনুগ্রহ করে একটি সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)");
+        const validation = validateCheckoutSubmission({
+            phone,
+            name,
+            address,
+        });
+
+        if (!validation.ok) {
+            setErrorMessage(validation.error);
             return;
         }
+
+        const { cleanPhone } = validation;
 
         setIsSubmitting(true);
         try {
@@ -146,23 +155,7 @@ function CheckoutContent() {
             const orderNumber: string =
                 data?.order_number || `NP-${Math.floor(1000 + Math.random() * 9000)}`;
 
-            if (
-                !hasFiredPurchaseRef.current &&
-                typeof window !== "undefined" &&
-                (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq
-            ) {
-                hasFiredPurchaseRef.current = true;
-                (window as unknown as { fbq: (...args: unknown[]) => void }).fbq(
-                    "track",
-                    "Purchase",
-                    {
-                        content_name: primaryTitle,
-                        currency: "BDT",
-                        value: total,
-                    },
-                    { eventID: orderNumber }
-                );
-            }
+            recordOrderSubmissionTimestamp();
 
             setConfirmedOrder({
                 orderNumber,

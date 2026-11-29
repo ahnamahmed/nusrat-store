@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
+import { MobileBottomBar } from "@/components/MobileBottomBar";
 
 const EXCLUDED_PREFIXES = [
     "/embroidery-collection",
@@ -29,8 +30,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <>
             <Navbar />
             <CartDrawer />
-            {children}
-            <Footer />
+            <div className="pb-28 md:pb-0">
+                {children}
+                <Footer />
+            </div>
+            <MobileBottomBar />
         </>
     );
 }

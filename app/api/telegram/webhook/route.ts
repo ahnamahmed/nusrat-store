@@ -95,6 +95,9 @@ export async function POST(req: Request) {
                 userData.ph = [sha256(normalizedPhone)];
             }
 
+            const urlMatch = originalText.match(/https?:\/\/[^\s]+/);
+            const eventSourceUrl = urlMatch ? urlMatch[0] : "https://nusratpunjabi.com";
+
             const capiPayload: Record<string, unknown> = {
                 data: [
                     {
@@ -102,8 +105,7 @@ export async function POST(req: Request) {
                         event_time: Math.floor(Date.now() / 1000),
                         event_id: orderId,
                         action_source: "website",
-                        event_source_url:
-                            "https://nusratpunjabi.com/arabian-jubba-collection-01",
+                        event_source_url: eventSourceUrl,
                         user_data: userData,
                         custom_data: {
                             currency: "BDT",

@@ -43,6 +43,15 @@ export function Navbar() {
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
+    useEffect(() => {
+        const handleOpenCategories = () => {
+            setMobileOpen(true);
+            setMobileCollectionsOpen(true);
+        };
+        window.addEventListener("nusrat-open-categories", handleOpenCategories);
+        return () => window.removeEventListener("nusrat-open-categories", handleOpenCategories);
+    }, []);
+
     const handleMouseEnter = () => {
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);

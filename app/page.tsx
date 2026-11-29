@@ -1,4 +1,3 @@
-import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { HeroSection } from "@/components/HeroSection";
 import { ProductsSection } from "@/components/ProductsSection";
 import { ParallaxBanner } from "@/components/ParallaxBanner";
@@ -14,7 +13,6 @@ export default async function BataviaHomePage() {
 
   return (
     <main className="relative flex min-h-screen w-full flex-col items-center bg-white">
-      <NewsletterPopup />
       <HeroSection />
 
       <div className="relative z-10 flex w-full flex-col bg-white">

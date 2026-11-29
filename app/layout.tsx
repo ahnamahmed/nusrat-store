@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_SC, Geist } from "next/font/google";
 import { Hind_Siliguri } from "next/font/google";
 import "./globals.css";
@@ -27,6 +27,12 @@ const geist = Geist({
   variable: "--font-geist",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Nusrat Collection",
