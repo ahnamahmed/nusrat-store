@@ -1,18 +1,30 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { createOrderConfirmationToken } from "@/lib/orderToken";
+import { validateOrderFields } from "@/lib/checkoutProtection";
 
 export async function POST(req: Request) {
     try {
         const data = await req.json();
-        const headers = req.headers;
 
-        // Extract client IP and User Agent for Meta event matching
-        const clientIp =
-            headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-            headers.get("x-real-ip") ||
-            "";
-        const clientUserAgent = headers.get("user-agent") || "";
+        // Silently drop bot submissions caught by the honeypot field
+        if (typeof data.website_hp === "string" && data.website_hp.trim().length > 0) {
+            return NextResponse.json({ success: true });
+        }
+
+        const validation = validateOrderFields({
+            phone: String(data.customer?.phone || ""),
+            name: String(data.customer?.name || ""),
+            address: String(data.customer?.address || ""),
+        });
+
+        if (!validation.ok) {
+            return NextResponse.json(
+                { success: false, error: validation.error },
+                { status: 400 }
+            );
+        }
+
+        const cleanPhone = validation.cleanPhone;
 
         const timestamp = new Date().toLocaleString("en-US", {
             timeZone: "Asia/Dhaka",
@@ -36,56 +48,13 @@ export async function POST(req: Request) {
             ? 0
             : Number(data.deliveryCharge ?? data.delivery_charge ?? 0);
         const totalAmount = Number(data.total ?? data.total_amount ?? 0);
-        const firstName = data.customer?.name?.trim().split(/\s+/)[0] || "";
-        const district = data.customer?.district || data.customer?.area || "";
-        const sourceUrl =
-            (typeof data.sourceUrl === "string" && data.sourceUrl) ||
-            headers.get("referer") ||
-            "https://nusratpunjabi.com";
+        const productAmount = Math.max(0, totalAmount - deliveryCharge);
 
-        const contentIds = Array.isArray(data.items) && data.items.length > 0
-            ? Array.from(
-                new Set(
-                    (data.items as Array<{ slug?: string }>)
-                        .map((item) => item.slug?.trim())
-                        .filter((slug): slug is string => Boolean(slug))
-                )
-            )
-            : typeof data.productSlug === "string" && data.productSlug.trim()
-                ? [data.productSlug.trim()]
-                : undefined;
-
-        // Alert Telegram Bot with signed Meta Purchase confirmation button
+        // Alert Telegram Bot with stateless Confirm / Reject inline buttons
         const botToken = process.env.TELEGRAM_BOT_TOKEN;
         const chatId = process.env.TELEGRAM_CHAT_ID;
 
         if (botToken && chatId) {
-            const token = createOrderConfirmationToken(
-                {
-                    orderId,
-                    phone: data.customer?.phone || "",
-                    firstName,
-                    district,
-                    amount: totalAmount,
-                    contentIds: contentIds && contentIds.length > 0 ? contentIds : undefined,
-                    fbp: typeof data.fbp === "string" ? data.fbp : undefined,
-                    fbc: typeof data.fbc === "string" ? data.fbc : undefined,
-                    ip: clientIp || undefined,
-                    ua: clientUserAgent ? clientUserAgent.slice(0, 250) : undefined,
-                    sourceUrl,
-                },
-                botToken
-            );
-
-            const host =
-                headers.get("x-forwarded-host") ||
-                headers.get("host") ||
-                new URL(req.url).host;
-            const proto =
-                headers.get("x-forwarded-proto") ||
-                (host.includes("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
-            const confirmUrl = `${proto}://${host}/api/meta/confirm-purchase?token=${encodeURIComponent(token)}`;
-
             const hasMultiItems = Array.isArray(data.items) && data.items.length > 0;
             const itemsSummary = hasMultiItems
                 ? (data.items as Array<{ title?: string; size?: string; qty?: number; price?: number }>)
@@ -110,6 +79,9 @@ ${itemsSummary}
 🕒 <b>Time:</b> ${timestamp}
       `.trim();
 
+            const confirmCallbackData = `confirm|${orderNumber}|${productAmount}|${cleanPhone}`.slice(0, 64);
+            const rejectCallbackData = `reject|${orderNumber}`.slice(0, 64);
+
             await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -121,8 +93,12 @@ ${itemsSummary}
                         inline_keyboard: [
                             [
                                 {
-                                    text: "✅ Confirm Order & Send Purchase",
-                                    url: confirmUrl,
+                                    text: "✅ Confirm (Send Purchase)",
+                                    callback_data: confirmCallbackData,
+                                },
+                                {
+                                    text: "❌ Reject / Fake",
+                                    callback_data: rejectCallbackData,
                                 },
                             ],
                         ],

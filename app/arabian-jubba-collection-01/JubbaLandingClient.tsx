@@ -7,6 +7,12 @@ import Script from "next/script";
 import { ShopProduct } from "@/data/shopProducts";
 import { getMetaBrowserContext } from "@/lib/metaPixel";
 import { getSizeHelperText } from "@/lib/sizeHelper";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
+import {
+    recordOrderSubmissionTimestamp,
+    validateCheckoutSubmission,
+} from "@/lib/checkoutProtection";
+import { useAbandonedCheckout } from "@/hooks/useAbandonedCheckout";
 
 interface JubbaLandingClientProps {
     initialProducts: ShopProduct[];
@@ -101,8 +107,6 @@ function buildRowFromProduct(product: ShopProduct, rowId: string): OrderItemRow 
 export default function JubbaLandingClient({ initialProducts }: JubbaLandingClientProps) {
     const products = initialProducts;
     const formRef = useRef<HTMLDivElement>(null);
-    const abandonedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const hasFiredPurchaseRef = useRef(false);
     const lastViewedIdRef = useRef<string | null>(null);
     const rowCounterRef = useRef(1);
 
@@ -110,6 +114,8 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         products[0] ? [buildRowFromProduct(products[0], "row-1")] : []
     );
     const [hasInteractedWithItems, setHasInteractedWithItems] = useState(false);
+    const [hasSelectedColor, setHasSelectedColor] = useState(false);
+    const [hasSelectedSize, setHasSelectedSize] = useState(false);
     const [deliveryArea, setDeliveryArea] = useState<"inside" | "outside">("inside");
 
     const [customerName, setCustomerName] = useState("");
@@ -121,7 +127,6 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
     const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderSnapshot | null>(null);
     const [errorMessage, setErrorMessage] = useState("");
     const [hasTrackedCheckout, setHasTrackedCheckout] = useState(false);
-    const [hasCapturedAbandoned, setHasCapturedAbandoned] = useState(false);
     const [newsletterEmail, setNewsletterEmail] = useState("");
     const [newsletterStatus, setNewsletterStatus] = useState<
         "idle" | "loading" | "success" | "error"
@@ -134,39 +139,6 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
     const standardDeliveryCharge = deliveryArea === "inside" ? 70 : 130;
     const deliveryCharge = qualifiesForFreeDelivery ? 0 : standardDeliveryCharge;
     const grandTotal = subtotal + deliveryCharge;
-
-    const latestLeadRef = useRef({
-        name: customerName,
-        address: customerAddress,
-        color: orderItems.map((i) => `${i.title} (${i.size} × ${i.qty})`).join(", "),
-        size: primaryItem?.size || "",
-        hasCaptured: hasCapturedAbandoned,
-        isComplete: Boolean(confirmedOrder),
-    });
-
-    useEffect(() => {
-        latestLeadRef.current = {
-            name: customerName,
-            address: customerAddress,
-            color: orderItems.map((i) => `${i.title} (${i.size} × ${i.qty})`).join(", "),
-            size: primaryItem?.size || "",
-            hasCaptured: hasCapturedAbandoned,
-            isComplete: Boolean(confirmedOrder),
-        };
-    }, [
-        customerName,
-        customerAddress,
-        orderItems,
-        primaryItem?.size,
-        hasCapturedAbandoned,
-        confirmedOrder,
-    ]);
-
-    useEffect(() => {
-        return () => {
-            if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
-        };
-    }, []);
 
     // Fire ViewContent only when viewing a different Jubba color
     useEffect(() => {
@@ -215,6 +187,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
             return [...prev, buildRowFromProduct(product, nextRowId())];
         });
         setHasInteractedWithItems(true);
+        setHasSelectedColor(true);
         formRef.current?.scrollIntoView({ behavior: "smooth" });
     };
 
@@ -231,6 +204,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         if (!target) return;
 
         setHasInteractedWithItems(true);
+        setHasSelectedColor(true);
         setOrderItems((prev) =>
             prev.map((row) => {
                 if (row.rowId !== rowId) return row;
@@ -253,6 +227,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
 
     const handleRowSizeChange = (rowId: string, newSize: string) => {
         setHasInteractedWithItems(true);
+        setHasSelectedSize(true);
         setOrderItems((prev) =>
             prev.map((row) => (row.rowId === rowId ? { ...row, size: newSize } : row))
         );
@@ -351,46 +326,24 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         }
     };
 
-    const sendAbandonedRequest = async (cleanPhone: string) => {
-        const latest = latestLeadRef.current;
-        if (latest.hasCaptured || latest.isComplete) return;
-
-        setHasCapturedAbandoned(true);
-        try {
-            await fetch("/api/abandoned", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    phone: cleanPhone,
-                    name: latest.name,
-                    address: latest.address,
-                    color: latest.color,
-                    size: latest.size,
-                    source: "arabian-jubba-landing",
-                }),
-            });
-        } catch (err) {
-            console.error("Failed to log abandoned lead:", err);
-        }
-    };
-
-    const captureAbandonedLead = (phoneValue: string) => {
-        const cleanPhone = phoneValue.replace(/\D/g, "").replace(/^88/, "");
-        const phoneRegex = /^01[3-9]\d{8}$/;
-
-        if (phoneRegex.test(cleanPhone) && !hasCapturedAbandoned && !confirmedOrder) {
+    const { captureAbandonedLead, cancelAbandonedCapture } = useAbandonedCheckout({
+        snapshot: {
+            name: customerName,
+            address: customerAddress,
+            color: orderItems.map((i) => `${i.title} (${i.size} × ${i.qty})`).join(", "),
+            size: primaryItem?.size || "",
+            isComplete: Boolean(confirmedOrder),
+        },
+        source: "arabian-jubba-landing",
+        delayMs: 20000,
+        onValidPhone: (cleanPhone) => {
             syncPixelAdvancedMatching({
                 phone: cleanPhone,
                 name: customerName,
                 isInsideDhaka: deliveryArea === "inside",
             });
-
-            if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
-            abandonedTimerRef.current = setTimeout(() => {
-                sendAbandonedRequest(cleanPhone);
-            }, 20000);
-        }
-    };
+        },
+    });
 
     const handlePhoneBlur = () => {
         captureAbandonedLead(customerPhone);
@@ -437,14 +390,22 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         setIsSubmitting(true);
         setErrorMessage("");
 
-        const cleanPhone = customerPhone.replace(/\D/g, "").replace(/^88/, "");
-        const phoneRegex = /^01[3-9]\d{8}$/;
+        const validation = validateCheckoutSubmission({
+            phone: customerPhone,
+            name: customerName,
+            address: customerAddress,
+            honeypot,
+        });
 
-        if (!phoneRegex.test(cleanPhone)) {
-            setErrorMessage("অনুগ্রহ করে একটি সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017xxxxxxxx)");
+        if (!validation.ok) {
+            if (!validation.isBot) {
+                setErrorMessage(validation.error);
+            }
             setIsSubmitting(false);
             return;
         }
+
+        const { cleanPhone } = validation;
 
         try {
             const { fbp, fbc, sourceUrl } = getMetaBrowserContext();
@@ -494,7 +455,8 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
             const data = await res.json().catch(() => ({}));
 
             if (res.ok) {
-                if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
+                cancelAbandonedCapture();
+                recordOrderSubmissionTimestamp();
 
                 const orderNumber: string =
                     data?.order_number || `NP-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -504,33 +466,6 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                     name: customerName,
                     isInsideDhaka: deliveryArea === "inside",
                 });
-
-                const contentIds = Array.from(
-                    new Set(orderItems.map((item) => item.productId || item.productSlug))
-                );
-
-                const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-                if (!hasFiredPurchaseRef.current && fbq) {
-                    hasFiredPurchaseRef.current = true;
-                    fbq(
-                        "track",
-                        "Purchase",
-                        {
-                            content_ids: contentIds,
-                            content_name: summaryName,
-                            content_type: "product",
-                            num_items: totalQty,
-                            contents: orderItems.map((i) => ({
-                                id: i.productId || i.productSlug,
-                                quantity: i.qty,
-                                item_price: i.price,
-                            })),
-                            currency: "BDT",
-                            value: grandTotal,
-                        },
-                        { eventID: orderNumber }
-                    );
-                }
 
                 setConfirmedOrder({
                     orderNumber,
@@ -586,6 +521,10 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                 </>
             )}
 
+            <div className="sticky top-0 z-50 w-full">
+                <AnnouncementBar />
+            </div>
+
             <main className="mx-auto max-w-[920px] px-3.5 py-6 sm:px-6 sm:py-10">
                 {confirmedOrder ? (
                     <div className="my-10 border-2 border-gold bg-white p-6 text-center shadow-lg sm:p-8">
@@ -638,7 +577,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                             </span>
                             <h1 className="mt-3 text-xl font-bold leading-snug text-[#121212] sm:text-3xl">
                                 প্রিমিয়াম অ্যারাবিয়ান জুব্বা <br />
-                                <span className="text-gold">নিখুঁত অ্যারাবিয়ান কাট ও আভিজাত্যের ছোঁয়া</span>
+                                <span className="text-gold">নিখুঁত অ্যারাবিয়ান কাট ও কলার স্টিচিং</span>
                             </h1>
                             <p className="mt-1.5 text-xs text-[#666666]">
                                 Breathable Fabric • Minimal Collar Stitching • Wrinkle-Free Finish
@@ -657,10 +596,6 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                     />
                                 </div>
                             </div>
-
-                            <p className="mt-3 rounded-full border border-gold/40 bg-gold/10 px-4 py-1 text-[11px] font-semibold text-gold">
-                                ২টি জুব্বা অর্ডারে সারাদেশে ফ্রি হোম ডেলিভারি!
-                            </p>
 
                             <button
                                 type="button"
@@ -733,7 +668,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                 আমাদের এক্সক্লুসিভ অ্যারাবিয়ান জুব্বা কালেকশন
                             </h2>
                             <p className="mt-1 text-[11px] text-[#777777]">
-                                একসাথে একাধিক কালার ও সাইজ বেছে নিয়ে অর্ডার করতে পারবেন
+                                জুব্বার আসল ছবি ও সাইজ বেছে নিয়ে অর্ডার করতে পারবেন
                             </p>
 
                             <div className="mt-5 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
@@ -1271,31 +1206,48 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
             </footer>
 
             {/* Floating WhatsApp Contact Button */}
-            <a
-                href={`https://wa.me/8801869493334?text=${encodeURIComponent(
-                    `আসসালামু আলাইকুম, আমি Nusrat Arabian Jubba (${primaryItem?.title || "Arabian Jubba"} - সাইজ: ${primaryItem?.size || "54 - M"}) সম্পর্কে জানতে চাই।`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp Inquiry"
-                onClick={() => {
-                    const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-                    if (fbq) {
-                        fbq("track", "Contact", {
-                            content_name: primaryItem?.title || "Arabian Jubba",
-                            content_category: "WhatsApp Inquiry",
-                        });
-                    }
-                }}
-                className="fixed bottom-5 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] ring-2 ring-white transition-transform hover:scale-105 hover:bg-[#20bd5a] active:scale-95 sm:bottom-6 sm:right-6 sm:h-auto sm:w-auto sm:gap-2.5 sm:px-5 sm:py-3.5"
-            >
-                <svg className="h-7 w-7 fill-current sm:h-6 sm:w-6" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.25-1.64a11.9 11.9 0 0 0 5.81 1.49h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.42ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.87 9.87 0 0 1-1.52-5.24c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.9-9.91 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
-                </svg>
-                <span className="hidden text-xs font-bold tracking-wide sm:inline">
-                    সাহায্য লাগবে? WhatsApp করুন
-                </span>
-            </a>
+            {(() => {
+                const selectedColorLabel = primaryItem ? getColorLabel(primaryItem.title) : "";
+                const selectedSizeLabel = primaryItem?.size || "";
+
+                let whatsappMessage = "আসসালামু আলাইকুম, আমি Nusrat Arabian Jubba সম্পর্কে জানতে চাই।";
+                if (hasSelectedColor && hasSelectedSize && selectedColorLabel && selectedSizeLabel) {
+                    whatsappMessage = `আসসালামু আলাইকুম, আমি Nusrat Arabian Jubba (কালার: ${selectedColorLabel}, সাইজ: ${selectedSizeLabel}) সম্পর্কে জানতে চাই।`;
+                } else if (hasSelectedColor && selectedColorLabel) {
+                    whatsappMessage = `আসসালামু আলাইকুম, আমি Nusrat Arabian Jubba (কালার: ${selectedColorLabel}) সম্পর্কে জানতে চাই।`;
+                } else if (hasSelectedSize && selectedSizeLabel) {
+                    whatsappMessage = `আসসালামু আলাইকুম, আমি Nusrat Arabian Jubba (সাইজ: ${selectedSizeLabel}) সম্পর্কে জানতে চাই।`;
+                }
+
+                return (
+                    <a
+                        href={`https://wa.me/8801869493334?text=${encodeURIComponent(whatsappMessage)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="WhatsApp Inquiry"
+                        onClick={() => {
+                            const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+                            if (fbq) {
+                                fbq("track", "Contact", {
+                                    content_name:
+                                        hasSelectedColor && primaryItem?.title
+                                            ? primaryItem.title
+                                            : "Nusrat Arabian Jubba",
+                                    content_category: "WhatsApp Inquiry",
+                                });
+                            }
+                        }}
+                        className="fixed bottom-5 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] ring-2 ring-white transition-transform hover:scale-105 hover:bg-[#20bd5a] active:scale-95 sm:bottom-6 sm:right-6 sm:h-auto sm:w-auto sm:gap-2.5 sm:px-5 sm:py-3.5"
+                    >
+                        <svg className="h-7 w-7 fill-current sm:h-6 sm:w-6" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.25-1.64a11.9 11.9 0 0 0 5.81 1.49h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.42ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.87 9.87 0 0 1-1.52-5.24c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.9-9.91 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+                        </svg>
+                        <span className="hidden text-xs font-bold tracking-wide sm:inline">
+                            সাহায্য লাগবে? WhatsApp করুন
+                        </span>
+                    </a>
+                );
+            })()}
         </div>
     );
 }
