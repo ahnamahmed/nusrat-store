@@ -85,9 +85,9 @@ export default function ShopCatalog({ initialCategory = "all", products }: ShopC
             </div>
 
             {/* Product Grid / Empty State Section */}
-            <section className="mx-auto w-full max-w-[1200px] px-5 pb-28 min-[810px]:px-6 min-[1200px]:px-10">
+            <section className="mx-auto w-full max-w-[1200px] px-4 pb-28 sm:px-6 min-[1200px]:px-10">
                 {filteredProducts.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-12 min-[810px]:grid-cols-2 min-[1200px]:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
                         {filteredProducts.map((product) => (
                             <ProductCard key={product.slug} product={product} />
                         ))}
@@ -143,53 +143,68 @@ export default function ShopCatalog({ initialCategory = "all", products }: ShopC
 }
 
 function ProductCard({ product }: { product: ShopProduct }) {
+    const savings =
+        product.originalPrice && product.originalPrice > product.price
+            ? product.originalPrice - product.price
+            : 0;
+    const hasSecondImage =
+        Boolean(product.backImage) && product.backImage !== product.frontImage;
+
     return (
         <Link
             href={`/products/${product.slug}`}
-            className="group flex w-full cursor-pointer flex-col gap-4 no-underline transition-colors duration-300"
+            className="group flex w-full cursor-pointer flex-col gap-2.5 no-underline transition-colors duration-300"
         >
-            {/* Image Mask Container (Aspect Ratio 0.874 matching Framer layout) */}
-            <div className="relative aspect-[0.874] w-full overflow-hidden bg-[#f5f5f5]">
+            {/* Image Mask Container */}
+            <div className="relative aspect-[0.85] w-full overflow-hidden bg-[#f5f5f5]">
                 <Image
                     src={product.frontImage}
                     alt={product.name}
                     fill
-                    sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-110"
+                    sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                 />
-
-                {/* Animated Gold Corner Brackets (Inset 24px -> 16px on hover) */}
-                <div className="pointer-events-none absolute left-6 top-6 z-10 h-[18px] w-[18px] border-l border-t border-gold opacity-0 transition-all duration-300 ease-out group-hover:left-4 group-hover:top-4 group-hover:opacity-100" />
-                <div className="pointer-events-none absolute bottom-6 left-6 z-10 h-[18px] w-[18px] border-b border-l border-gold opacity-0 transition-all duration-300 ease-out group-hover:bottom-4 group-hover:left-4 group-hover:opacity-100" />
-                <div className="pointer-events-none absolute right-6 top-6 z-10 h-[18px] w-[18px] border-r border-t border-gold opacity-0 transition-all duration-300 ease-out group-hover:right-4 group-hover:top-4 group-hover:opacity-100" />
-                <div className="pointer-events-none absolute bottom-6 right-6 z-10 h-[18px] w-[18px] border-b border-r border-gold opacity-0 transition-all duration-300 ease-out group-hover:bottom-4 group-hover:right-4 group-hover:opacity-100" />
+                {hasSecondImage && (
+                    <Image
+                        src={product.backImage}
+                        alt={`${product.name} alternate view`}
+                        fill
+                        sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                        className="object-cover object-top opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    />
+                )}
+                {savings > 0 && (
+                    <span className="absolute left-2 top-2 z-10 rounded border border-[#D4AF37]/40 bg-[#111111]/90 px-2 py-0.5 text-[10px] font-semibold text-[#D4AF37] sm:text-xs">
+                        SAVE ৳{savings.toLocaleString()}
+                    </span>
+                )}
             </div>
 
             {/* Product Description Row */}
-            <div className="flex w-full items-center justify-between gap-4">
-                {/* Left: Product Name & Category */}
-                <div className="flex flex-1 flex-col items-start justify-center">
-                    <p className="text-[17px] font-medium leading-[1.4] tracking-[-0.02em] text-[#121212] transition-colors duration-300 group-hover:text-gold">
-                        {product.name}
-                    </p>
-                    <p className="text-[14px] font-light leading-[1.5] tracking-[-0.02em] text-[#8f8f8f]">
+            <div className="flex flex-1 flex-col justify-between gap-1.5">
+                <div>
+                    <p className="text-[11px] uppercase tracking-wider text-[#8f8f8f]">
                         {product.category}
+                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-[#111111] transition-colors duration-300 group-hover:text-[#C59B27] sm:text-sm">
+                        {product.name}
                     </p>
                 </div>
 
-                {/* Right: Current Price & Strikethrough Original Price */}
-                <div className="flex flex-col items-end justify-end">
-                    <div className="flex items-center text-[18px] font-semibold tracking-tight text-gold">
-                        <span>৳</span>
-                        <span>{product.price.toLocaleString()}</span>
-                    </div>
-                    {product.originalPrice && (
-                        <div className="flex items-center text-[14px] font-light tracking-tight text-[#8f8f8f] line-through">
-                            <span>৳</span>
-                            <span>{product.originalPrice.toLocaleString()}</span>
-                        </div>
+                <div className="flex items-baseline gap-2">
+                    <span className="text-sm font-bold text-[#111111] sm:text-base">
+                        ৳{product.price.toLocaleString()}
+                    </span>
+                    {product.originalPrice && product.originalPrice > product.price && (
+                        <span className="text-xs text-gray-400 line-through">
+                            ৳{product.originalPrice.toLocaleString()}
+                        </span>
                     )}
                 </div>
+
+                <span className="mt-1 block w-full border border-[#111111]/15 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#111111] transition-colors group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:text-white sm:text-xs">
+                    View Details
+                </span>
             </div>
         </Link>
     );

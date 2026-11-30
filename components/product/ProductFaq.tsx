@@ -10,7 +10,7 @@ const FAQS = [
     },
     {
         q: "How much does delivery cost?",
-        a: "Delivery is ৳70 within Dhaka and ৳130 for districts outside Dhaka. Free delivery is available on orders containing two or more pieces.",
+        a: "Delivery is ৳80 within Dhaka and ৳110 for districts outside Dhaka. Free delivery is automatically applied on orders of ৳3,999 or more.",
     },
     {
         q: "What are the delivery methods?",

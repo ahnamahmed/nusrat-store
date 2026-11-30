@@ -28,6 +28,12 @@ export async function POST(req: Request) {
         const cleanPhone = validation.cleanPhone;
         const headers = req.headers;
 
+        const clientIp =
+            headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+            headers.get("x-real-ip") ||
+            "";
+        const clientUserAgent = headers.get("user-agent") || "";
+
         const timestamp = new Date().toLocaleString("en-US", {
             timeZone: "Asia/Dhaka",
             dateStyle: "medium",
@@ -71,6 +77,11 @@ export async function POST(req: Request) {
             address: String(data.customer?.address || "").trim(),
             area: data.customer?.area,
             sourceUrl,
+            clientIp: clientIp || undefined,
+            clientUserAgent: clientUserAgent || undefined,
+            fbp: typeof data.fbp === "string" ? data.fbp : undefined,
+            fbc: typeof data.fbc === "string" ? data.fbc : undefined,
+            externalId: typeof data.external_id === "string" ? data.external_id : undefined,
             timestamp,
         });
 

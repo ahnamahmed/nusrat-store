@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { SectionHeader } from "./SectionHeader";
-import { CornerBrackets } from "./CornerBrackets";
 import Image from "next/image";
 import { getShopProducts } from "@/lib/sanity";
 
@@ -32,6 +31,15 @@ const FALLBACK_PRODUCTS = [
         frontImage: "/products/jubba-ash-front.jpg",
         backImage: "/products/jubba-ash-back.jpg",
     },
+    {
+        title: "Arabian Jubba - Cream",
+        category: "Arabian Jubba",
+        price: 2350,
+        oldPrice: 2950,
+        href: "/products/nusrat-arabian-jubba-cream",
+        frontImage: "/products/jubba-cream-front.jpg",
+        backImage: "/products/jubba-cream-back.jpg",
+    },
 ];
 
 export async function ProductsSection() {
@@ -40,11 +48,11 @@ export async function ProductsSection() {
     try {
         const liveProducts = await getShopProducts();
         if (liveProducts && liveProducts.length > 0) {
-            displayProducts = liveProducts.slice(0, 3).map((p) => ({
+            displayProducts = liveProducts.slice(0, 4).map((p) => ({
                 title: p.name,
                 category: p.category,
                 price: p.price,
-                oldPrice: p.originalPrice || Math.round(p.price * 1.25),
+                oldPrice: p.originalPrice || 0,
                 href: `/products/${p.slug}`,
                 frontImage: p.frontImage,
                 backImage: p.backImage || p.frontImage,
@@ -55,8 +63,8 @@ export async function ProductsSection() {
     }
 
     return (
-        <section className="relative z-10 w-full bg-white py-[100px] px-5 min-[810px]:px-6 min-[1200px]:px-10">
-            <div className="mx-auto flex max-w-[1120px] flex-col gap-10">
+        <section className="relative z-10 w-full bg-white px-4 py-14 sm:px-6 sm:py-20 min-[1200px]:px-10">
+            <div className="mx-auto flex max-w-[1200px] flex-col gap-8 sm:gap-10">
                 <SectionHeader
                     eyebrow="NEW ARRIVALS"
                     title="Arabian Jubba & Panjabi"
@@ -64,51 +72,76 @@ export async function ProductsSection() {
                     ctaHref="/shop/all"
                 />
 
-                <div className="grid grid-cols-1 min-[810px]:grid-cols-2 min-[1200px]:grid-cols-3 gap-6 w-full">
-                    {displayProducts.map((product) => (
-                        <Link
-                            key={product.href}
-                            href={product.href}
-                            className="group flex w-full flex-col gap-4 transition-colors duration-300"
-                        >
-                            {/* Image Mask (aspect-ratio: 0.874) */}
-                            <div className="relative aspect-[0.874] w-full overflow-hidden bg-[#f5f5f5]">
-                                <Image
-                                    src={product.frontImage}
-                                    alt={product.title}
-                                    fill
-                                    sizes="(max-width: 810px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-110"
-                                />
-                                <CornerBrackets />
-                            </div>
+                <div className="grid w-full grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                    {displayProducts.map((product) => {
+                        const savings =
+                            product.oldPrice && product.oldPrice > product.price
+                                ? product.oldPrice - product.price
+                                : 0;
+                        const hasSecondImage =
+                            Boolean(product.backImage) &&
+                            product.backImage !== product.frontImage;
 
-                            {/* Product Meta */}
-                            <div className="flex w-full items-center justify-between gap-4">
-                                <div className="flex flex-col">
-                                    <p className="text-[17px] font-medium tracking-[-0.02em] leading-[1.3] text-[#121212] transition-colors duration-300 group-hover:text-gold">
-                                        {product.title}
-                                    </p>
-                                    <p className="text-[14px] font-light tracking-[-0.02em] leading-[1.5] text-[#8f8f8f]">
-                                        {product.category}
-                                    </p>
-                                </div>
-
-                                <div className="flex flex-col items-end">
-                                    <div className="flex items-center text-[18px] font-semibold tracking-tight text-gold">
-                                        <span>৳</span>
-                                        <span>{product.price.toLocaleString()}</span>
-                                    </div>
-                                    {product.oldPrice && (
-                                        <div className="flex items-center text-[14px] font-light tracking-tight text-[#8f8f8f] line-through">
-                                            <span>৳</span>
-                                            <span>{product.oldPrice.toLocaleString()}</span>
-                                        </div>
+                        return (
+                            <Link
+                                key={product.href}
+                                href={product.href}
+                                className="group flex w-full flex-col gap-2.5 transition-colors duration-300"
+                            >
+                                {/* Image Mask */}
+                                <div className="relative aspect-[0.85] w-full overflow-hidden bg-[#f5f5f5]">
+                                    <Image
+                                        src={product.frontImage}
+                                        alt={product.title}
+                                        fill
+                                        sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                                    />
+                                    {hasSecondImage && (
+                                        <Image
+                                            src={product.backImage}
+                                            alt={`${product.title} alternate view`}
+                                            fill
+                                            sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                                            className="object-cover object-top opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                                        />
+                                    )}
+                                    {savings > 0 && (
+                                        <span className="absolute left-2 top-2 z-10 rounded border border-[#D4AF37]/40 bg-[#111111]/90 px-2 py-0.5 text-[10px] font-semibold text-[#D4AF37] sm:text-xs">
+                                            SAVE ৳{savings.toLocaleString()}
+                                        </span>
                                     )}
                                 </div>
-                            </div>
-                        </Link>
-                    ))}
+
+                                {/* Product Meta */}
+                                <div className="flex flex-1 flex-col justify-between gap-1.5">
+                                    <div>
+                                        <p className="text-[11px] uppercase tracking-wider text-[#8f8f8f]">
+                                            {product.category}
+                                        </p>
+                                        <h3 className="mt-0.5 line-clamp-2 text-xs font-semibold text-[#111111] transition-colors group-hover:text-[#C59B27] sm:text-sm">
+                                            {product.title}
+                                        </h3>
+                                    </div>
+
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-sm font-bold text-[#111111] sm:text-base">
+                                            ৳{product.price.toLocaleString()}
+                                        </span>
+                                        {product.oldPrice > product.price && (
+                                            <span className="text-xs text-gray-400 line-through">
+                                                ৳{product.oldPrice.toLocaleString()}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <span className="mt-1 block w-full border border-[#111111]/15 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#111111] transition-colors group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:text-white sm:text-xs">
+                                        View Details
+                                    </span>
+                                </div>
+                            </Link>
+                        );
+                    })}
                 </div>
             </div>
         </section>

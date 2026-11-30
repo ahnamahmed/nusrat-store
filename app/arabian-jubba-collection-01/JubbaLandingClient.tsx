@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import { ShopProduct } from "@/data/shopProducts";
-import { getMetaBrowserContext } from "@/lib/metaPixel";
+import { getMetaBrowserContext, syncMetaAdvancedMatching } from "@/lib/metaPixel";
 import { getSizeHelperText } from "@/lib/sizeHelper";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import {
@@ -136,7 +136,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
     const totalQty = orderItems.reduce((sum, item) => sum + item.qty, 0);
     const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.qty, 0);
     const qualifiesForFreeDelivery = subtotal >= FREE_DELIVERY_THRESHOLD;
-    const standardDeliveryCharge = deliveryArea === "inside" ? 70 : 130;
+    const standardDeliveryCharge = deliveryArea === "inside" ? 80 : 110;
     const deliveryCharge = qualifiesForFreeDelivery ? 0 : standardDeliveryCharge;
     const grandTotal = subtotal + deliveryCharge;
 
@@ -146,17 +146,33 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         const viewedId = primaryItem.productId || primaryItem.productSlug;
         if (!viewedId || lastViewedIdRef.current === viewedId) return;
 
-        const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-        if (!fbq) return;
+        const fireViewContent = () => {
+            const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+            if (!fbq) return false;
 
-        lastViewedIdRef.current = viewedId;
-        fbq("track", "ViewContent", {
-            content_ids: [viewedId],
-            content_name: primaryItem.title,
-            content_type: "product",
-            currency: "BDT",
-            value: primaryItem.price,
-        });
+            lastViewedIdRef.current = viewedId;
+            fbq("track", "ViewContent", {
+                content_ids: [viewedId],
+                content_name: primaryItem.title,
+                content_type: "product",
+                currency: "BDT",
+                value: primaryItem.price,
+            });
+            return true;
+        };
+
+        if (fireViewContent()) return;
+
+        let attempts = 0;
+        const maxAttempts = 15;
+        const timer = window.setInterval(() => {
+            attempts += 1;
+            if (fireViewContent() || attempts >= maxAttempts) {
+                window.clearInterval(timer);
+            }
+        }, 200);
+
+        return () => window.clearInterval(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [primaryItem?.productId]);
 
@@ -251,47 +267,6 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         );
     };
 
-    const syncPixelAdvancedMatching = (data: {
-        phone?: string;
-        name?: string;
-        email?: string;
-        isInsideDhaka?: boolean;
-    }) => {
-        const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
-        const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-        if (typeof window === "undefined" || !fbq || !pixelId) return;
-
-        const userData: Record<string, string> = { country: "bd" };
-
-        if (data.phone) {
-            const digits = data.phone.replace(/\D/g, "");
-            if (digits.length >= 10) {
-                const formatted = digits.startsWith("880")
-                    ? digits
-                    : digits.startsWith("0")
-                        ? "88" + digits
-                        : "880" + digits;
-                userData.ph = formatted;
-            }
-        }
-
-        if (data.name) {
-            const parts = data.name.trim().split(/\s+/);
-            if (parts[0]) userData.fn = parts[0].toLowerCase();
-            if (parts.length > 1) userData.ln = parts[parts.length - 1].toLowerCase();
-        }
-
-        if (data.email && data.email.includes("@")) {
-            userData.em = data.email.trim().toLowerCase();
-        }
-
-        if (data.isInsideDhaka) {
-            userData.ct = "dhaka";
-        }
-
-        fbq("init", pixelId, userData);
-    };
-
     const scrollToProducts = () => {
         document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth" });
     };
@@ -337,11 +312,14 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         source: "arabian-jubba-landing",
         delayMs: 20000,
         onValidPhone: (cleanPhone) => {
-            syncPixelAdvancedMatching({
+            const { externalId } = getMetaBrowserContext();
+            syncMetaAdvancedMatching({
                 phone: cleanPhone,
                 name: customerName,
                 isInsideDhaka: deliveryArea === "inside",
+                externalId,
             });
+            trackInitiateCheckout();
         },
     });
 
@@ -369,7 +347,8 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
 
             if (res.ok) {
                 setNewsletterStatus("success");
-                syncPixelAdvancedMatching({ email: newsletterEmail });
+                const { externalId } = getMetaBrowserContext();
+                syncMetaAdvancedMatching({ email: newsletterEmail, externalId });
                 setNewsletterEmail("");
                 const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
                 if (fbq) {
@@ -408,7 +387,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         const { cleanPhone } = validation;
 
         try {
-            const { fbp, fbc, sourceUrl } = getMetaBrowserContext();
+            const { fbp, fbc, externalId, sourceUrl } = getMetaBrowserContext();
             const itemsPayload = orderItems.map((item) => ({
                 slug: item.productSlug,
                 title: item.title,
@@ -441,6 +420,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                 },
                 fbp,
                 fbc,
+                external_id: externalId,
                 sourceUrl,
                 website_hp: honeypot,
                 source: "arabian-jubba-landing",
@@ -461,10 +441,11 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                 const orderNumber: string =
                     data?.order_number || `NP-${Math.floor(1000 + Math.random() * 9000)}`;
 
-                syncPixelAdvancedMatching({
+                syncMetaAdvancedMatching({
                     phone: cleanPhone,
                     name: customerName,
                     isInsideDhaka: deliveryArea === "inside",
+                    externalId,
                 });
 
                 setConfirmedOrder({
@@ -474,6 +455,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                     deliveryCharge,
                     total: grandTotal,
                 });
+                window.scrollTo({ top: 0, behavior: "smooth" });
             } else {
                 setErrorMessage(
                     data?.error ||
@@ -504,7 +486,19 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
               t.src=v;s=b.getElementsByTagName(e)[0];
               s.parentNode.insertBefore(t,s)}(window, document,'script',
               'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}');
+              var extId;
+              try {
+                extId = window.localStorage.getItem('nusrat_external_id');
+                if (!extId) {
+                  extId = (window.crypto && window.crypto.randomUUID)
+                    ? window.crypto.randomUUID()
+                    : ('nus_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+                  window.localStorage.setItem('nusrat_external_id', extId);
+                }
+              } catch (e) {}
+              var initData = { country: 'bd' };
+              if (extId) initData.external_id = extId;
+              fbq('init', '${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}', initData);
               fbq('track', 'PageView');
             `}
                     </Script>
@@ -808,7 +802,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                 </p>
                             </div>
 
-                            <form onSubmit={handleOrderSubmit} onFocus={trackInitiateCheckout} className="mt-5 flex flex-col gap-6">
+                            <form onSubmit={handleOrderSubmit} className="mt-5 flex flex-col gap-6">
                                 <div className="hidden" aria-hidden="true">
                                     <input
                                         type="text"
@@ -1020,7 +1014,6 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                 type="tel"
                                                 required
                                                 value={customerPhone}
-                                                onFocus={trackInitiateCheckout}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
                                                     setCustomerPhone(val);
@@ -1061,7 +1054,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                 >
                                                     <div>ঢাকা সিটির ভেতরে</div>
                                                     <div className="font-bold text-gold">
-                                                        {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳৭০"}
+                                                        {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳৮০"}
                                                     </div>
                                                 </button>
                                                 <button
@@ -1074,7 +1067,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                 >
                                                     <div>ঢাকা সিটির বাইরে</div>
                                                     <div className="font-bold text-gold">
-                                                        {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳১৩০"}
+                                                        {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳১১০"}
                                                     </div>
                                                 </button>
                                             </div>

@@ -61,7 +61,7 @@ export function CatalogGrid({
                     No products found in this collection yet.
                 </p>
             ) : (
-                <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-12">
+                <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
                     {filtered.map((product, index) => (
                         <Link
                             key={product._id}
@@ -94,8 +94,8 @@ export function CatalogGrid({
                                 )}
 
                                 {product.originalPrice && product.originalPrice > product.price && (
-                                    <span className="absolute top-3 right-3 z-10 bg-[#C5A059] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-white shadow-xs">
-                                        SAVE {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                                    <span className="absolute left-2 top-2 z-10 rounded border border-[#D4AF37]/40 bg-[#111111]/90 px-2 py-0.5 text-[10px] font-semibold text-[#D4AF37] sm:text-xs">
+                                        SAVE ৳{(product.originalPrice - product.price).toLocaleString()}
                                     </span>
                                 )}
                             </div>

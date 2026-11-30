@@ -26,6 +26,7 @@ export default function ProductPurchaseSection({
     const [selectedSize, setSelectedSize] = useState<string | number>(availableSizes[0] || 42);
     const [quantity, setQuantity] = useState(1);
     const [showStickyBar, setShowStickyBar] = useState(false);
+    const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
     const orderButtonRef = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
@@ -89,9 +90,18 @@ export default function ProductPurchaseSection({
         <div className="flex flex-col gap-6">
             {/* Size Selector */}
             <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between text-xs tracking-wider uppercase text-[#121212]">
-                    <span className="font-semibold">Select Size:</span>
-                    <span className="text-[#C5A059] font-medium">Selected: {selectedSize}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs tracking-wider uppercase text-[#121212]">
+                    <div className="flex items-center gap-2">
+                        <span className="font-semibold">Select Size:</span>
+                        <span className="text-[#C5A059] font-medium">{selectedSize}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setIsSizeGuideOpen(true)}
+                        className="cursor-pointer font-bengali text-[11px] font-semibold normal-case tracking-normal text-[#C5A059] underline underline-offset-4 transition-colors hover:text-[#111111]"
+                    >
+                        📏 সাইজ চার্ট দেখুন (Size Guide)
+                    </button>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
                     {availableSizes.map((size) => {
@@ -177,6 +187,92 @@ export default function ProductPurchaseSection({
                     >
                         ORDER NOW (COD)
                     </button>
+                </div>
+            )}
+
+            {/* Interactive Size Guide Modal */}
+            {isSizeGuideOpen && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+                    onClick={() => setIsSizeGuideOpen(false)}
+                >
+                    <div
+                        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#EAE5DB] bg-white p-5 shadow-2xl sm:p-7"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setIsSizeGuideOpen(false)}
+                            aria-label="Close Size Guide"
+                            className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#8f8f8f] transition-colors hover:bg-[#f5f5f5] hover:text-[#111111]"
+                        >
+                            ✕
+                        </button>
+
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C5A059]">
+                            Size Guide (Inches)
+                        </p>
+                        <h3 className="mt-1 font-bengali text-lg font-bold text-[#111111]">
+                            সাইজ চার্ট (Size Chart)
+                        </h3>
+
+                        {/* Arabian Jubba Table */}
+                        <div className="mt-4">
+                            <p className="mb-2 font-bengali text-xs font-bold text-[#111111]">
+                                অ্যারাবিয়ান জুব্বা (৫২ / ৫৪ / ৫৬):
+                            </p>
+                            <div className="overflow-x-auto">
+                                <table className="w-full border-collapse text-center text-xs">
+                                    <thead>
+                                        <tr className="bg-[#111111] text-[#D4AF37]">
+                                            <th className="px-2 py-2">সাইজ</th>
+                                            <th className="px-2 py-2">উচ্চতা (Height)</th>
+                                            <th className="px-2 py-2">লম্বা (Length)</th>
+                                            <th className="px-2 py-2">বুক (Chest)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#ededed] text-[#333333]">
+                                        <tr><td className="px-2 py-2 font-bold">52 - S</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪১&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">52 - M</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪৩&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">52 - L</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪৫&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">54 - S</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪১&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">54 - M</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪৩&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">54 - L</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪৫&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">56 - S</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪১&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">56 - M</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪৩&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">56 - L</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪৫&quot;</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {/* Panjabi Table */}
+                        <div className="mt-5">
+                            <p className="mb-2 font-bengali text-xs font-bold text-[#111111]">
+                                পাঞ্জাবি (M/40, L/42, XL/44):
+                            </p>
+                            <div className="overflow-x-auto">
+                                <table className="w-full border-collapse text-center text-xs">
+                                    <thead>
+                                        <tr className="bg-[#111111] text-[#D4AF37]">
+                                            <th className="px-2 py-2">সাইজ</th>
+                                            <th className="px-2 py-2">লম্বা (Length)</th>
+                                            <th className="px-2 py-2">বুক (Chest)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#ededed] text-[#333333]">
+                                        <tr><td className="px-2 py-2 font-bold">M / 40</td><td className="px-2 py-2">৪০&quot;</td><td className="px-2 py-2">৪০–৪২&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">L / 42</td><td className="px-2 py-2">৪২&quot;</td><td className="px-2 py-2">৪২–৪৪&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">XL / 44</td><td className="px-2 py-2">৪৪&quot;</td><td className="px-2 py-2">৪৪–৪৬&quot;</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <p className="mt-4 rounded-lg border border-[#C5A059]/30 bg-[#FAF6EE] px-3 py-2.5 font-bengali text-xs text-[#2c2c2c]">
+                            📞 ডেলিভারির আগে আমাদের টিম কল করে আপনার উচ্চতা ও বডির মাপ অনুযায়ী সঠিক সাইজটি নিশ্চিত করে নেবে।
+                        </p>
+                    </div>
                 </div>
             )}
         </div>

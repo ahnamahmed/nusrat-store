@@ -5,7 +5,11 @@ import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { getMetaBrowserContext, fireInitiateCheckout } from "@/lib/metaPixel";
+import {
+    getMetaBrowserContext,
+    fireInitiateCheckout,
+    syncMetaAdvancedMatching,
+} from "@/lib/metaPixel";
 import { useEffect } from "react";
 
 interface ProductItem {
@@ -207,11 +211,14 @@ export default function ExclusiveFunnelPage() {
         const phoneRegex = /^01[3-9]\d{8}$/;
 
         if (phoneRegex.test(cleanPhone) && !hasCapturedAbandoned && !orderComplete) {
-            syncPixelAdvancedMatching({
+            const { externalId } = getMetaBrowserContext();
+            syncMetaAdvancedMatching({
                 phone: cleanPhone,
                 name: customerName,
                 isInsideDhaka: deliveryArea === "inside",
+                externalId,
             });
+            trackInitiateCheckout();
 
             if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
             abandonedTimerRef.current = setTimeout(() => {
@@ -275,7 +282,7 @@ export default function ExclusiveFunnelPage() {
         }
 
         try {
-            const { fbp, fbc, sourceUrl } = getMetaBrowserContext();
+            const { fbp, fbc, externalId, sourceUrl } = getMetaBrowserContext();
             const payload = {
                 eventId,
                 productName: selectedProduct.name,
@@ -292,6 +299,7 @@ export default function ExclusiveFunnelPage() {
                 },
                 fbp,
                 fbc,
+                external_id: externalId,
                 sourceUrl,
                 website_hp: honeypot,
                 source: "High-Converting Sales Funnel",
@@ -307,10 +315,11 @@ export default function ExclusiveFunnelPage() {
                 // Cancel pending abandoned checkout log
                 if (abandonedTimerRef.current) clearTimeout(abandonedTimerRef.current);
 
-                syncPixelAdvancedMatching({
+                syncMetaAdvancedMatching({
                     phone: cleanPhone,
                     name: customerName,
                     isInsideDhaka: deliveryArea === "inside",
+                    externalId,
                 });
                 fireInitiateCheckout({
                     contentName: selectedProduct.name,
@@ -342,7 +351,19 @@ export default function ExclusiveFunnelPage() {
               t.src=v;s=b.getElementsByTagName(e)[0];
               s.parentNode.insertBefore(t,s)}(window, document,'script',
               'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}');
+              var extId;
+              try {
+                extId = window.localStorage.getItem('nusrat_external_id');
+                if (!extId) {
+                  extId = (window.crypto && window.crypto.randomUUID)
+                    ? window.crypto.randomUUID()
+                    : ('nus_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+                  window.localStorage.setItem('nusrat_external_id', extId);
+                }
+              } catch (e) {}
+              var initData = { country: 'bd' };
+              if (extId) initData.external_id = extId;
+              fbq('init', '${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}', initData);
               fbq('track', 'PageView');
             `}
                     </Script>

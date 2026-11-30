@@ -1,14 +1,19 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { getMetaBrowserContext } from "@/lib/metaPixel";
+import {
+    fireInitiateCheckout,
+    getMetaBrowserContext,
+    syncMetaAdvancedMatching,
+} from "@/lib/metaPixel";
 import { CartItem, useCart } from "@/context/CartContext";
 import {
     recordOrderSubmissionTimestamp,
     validateCheckoutSubmission,
 } from "@/lib/checkoutProtection";
+import { useAbandonedCheckout } from "@/hooks/useAbandonedCheckout";
 
 const FREE_DELIVERY_THRESHOLD = 3999;
 
@@ -50,10 +55,12 @@ function CheckoutContent() {
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [address, setAddress] = useState("");
+    const [honeypot, setHoneypot] = useState("");
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderSnapshot | null>(null);
+    const hasFiredInitiateCheckoutRef = useRef(false);
 
     const activeItems: CartItem[] = hasDirectItem
         ? [
@@ -71,10 +78,58 @@ function CheckoutContent() {
 
     const subtotal = activeItems.reduce((sum, item) => sum + item.price * item.qty, 0);
     const qualifiesForFreeDelivery = isCartMode && subtotal >= FREE_DELIVERY_THRESHOLD;
-    const standardDeliveryCharge = deliveryArea === "inside" ? 70 : 120;
+    const standardDeliveryCharge = deliveryArea === "inside" ? 80 : 110;
     const deliveryCharge = qualifiesForFreeDelivery ? 0 : standardDeliveryCharge;
     const total = subtotal + deliveryCharge;
     const backHref = hasDirectItem && slug ? `/products/${slug}` : "/shop/all";
+
+    useEffect(() => {
+        if (hasFiredInitiateCheckoutRef.current || activeItems.length === 0) return;
+        hasFiredInitiateCheckoutRef.current = true;
+        const primaryName =
+            activeItems.length === 1
+                ? activeItems[0].title
+                : `${activeItems[0].title} (+${activeItems.length - 1} more)`;
+        fireInitiateCheckout({
+            contentName: primaryName,
+            value: total,
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeItems.length]);
+
+    const { captureAbandonedLead, cancelAbandonedCapture } = useAbandonedCheckout({
+        snapshot: {
+            name,
+            address,
+            color: activeItems
+                .map((i) => `${i.title} (${i.size} × ${i.qty})`)
+                .join(", "),
+            size: activeItems[0]?.size || "",
+            isComplete: Boolean(confirmedOrder),
+        },
+        source: isCartMode ? "Main Store Cart Checkout" : "Main Store Checkout",
+        delayMs: 20000,
+        onValidPhone: (cleanPhone) => {
+            const { externalId } = getMetaBrowserContext();
+            syncMetaAdvancedMatching({
+                phone: cleanPhone,
+                name,
+                isInsideDhaka: deliveryArea === "inside",
+                externalId,
+            });
+            if (!hasFiredInitiateCheckoutRef.current && activeItems.length > 0) {
+                hasFiredInitiateCheckoutRef.current = true;
+                const primaryName =
+                    activeItems.length === 1
+                        ? activeItems[0].title
+                        : `${activeItems[0].title} (+${activeItems.length - 1} more)`;
+                fireInitiateCheckout({
+                    contentName: primaryName,
+                    value: total,
+                });
+            }
+        },
+    });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -89,10 +144,13 @@ function CheckoutContent() {
             phone,
             name,
             address,
+            honeypot,
         });
 
         if (!validation.ok) {
-            setErrorMessage(validation.error);
+            if (!validation.isBot) {
+                setErrorMessage(validation.error);
+            }
             return;
         }
 
@@ -100,7 +158,7 @@ function CheckoutContent() {
 
         setIsSubmitting(true);
         try {
-            const { fbp, fbc, sourceUrl } = getMetaBrowserContext();
+            const { fbp, fbc, externalId, sourceUrl } = getMetaBrowserContext();
 
             const orderItemsPayload = activeItems.map((item) => ({
                 slug: item.slug,
@@ -137,7 +195,9 @@ function CheckoutContent() {
                     },
                     fbp,
                     fbc,
+                    external_id: externalId,
                     sourceUrl,
+                    website_hp: honeypot,
                     source: isCartMode ? "Main Store Cart Checkout" : "Main Store Checkout",
                 }),
             });
@@ -155,6 +215,7 @@ function CheckoutContent() {
             const orderNumber: string =
                 data?.order_number || `NP-${Math.floor(1000 + Math.random() * 9000)}`;
 
+            cancelAbandonedCapture();
             recordOrderSubmissionTimestamp();
 
             setConfirmedOrder({
@@ -410,6 +471,16 @@ function CheckoutContent() {
                         </h2>
 
                         <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-5">
+                            <div className="hidden" aria-hidden="true">
+                                <input
+                                    type="text"
+                                    name="website_hp"
+                                    tabIndex={-1}
+                                    autoComplete="off"
+                                    value={honeypot}
+                                    onChange={(e) => setHoneypot(e.target.value)}
+                                />
+                            </div>
                             <div>
                                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#121212]">
                                     আপনার নাম (FULL NAME) *
@@ -433,7 +504,12 @@ function CheckoutContent() {
                                     type="tel"
                                     placeholder="01XXXXXXXXX"
                                     value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setPhone(val);
+                                        captureAbandonedLead(val);
+                                    }}
+                                    onBlur={() => captureAbandonedLead(phone)}
                                     className="h-11 w-full border border-[#ededed] bg-[#fafafa] px-3.5 text-sm text-[#121212] outline-none transition-colors focus:border-[#C5A059] focus:bg-white"
                                 />
                             </div>
@@ -460,7 +536,7 @@ function CheckoutContent() {
                                             ঢাকার ভেতরে
                                         </span>
                                         <span className="font-bold text-[#C5A059]">
-                                            {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳70"}
+                                            {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳80"}
                                         </span>
                                     </label>
 
@@ -481,7 +557,7 @@ function CheckoutContent() {
                                             ঢাকার বাইরে
                                         </span>
                                         <span className="font-bold text-[#C5A059]">
-                                            {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳120"}
+                                            {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳110"}
                                         </span>
                                     </label>
                                 </div>

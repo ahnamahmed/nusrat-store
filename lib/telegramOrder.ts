@@ -22,7 +22,61 @@ export interface SendTelegramOrderParams {
     address: string;
     area?: string;
     sourceUrl?: string;
+    clientIp?: string;
+    clientUserAgent?: string;
+    fbp?: string;
+    fbc?: string;
+    externalId?: string;
     timestamp: string;
+}
+
+export interface TelegramMetaRefPayload {
+    fn?: string;
+    ct?: string;
+    ip?: string;
+    ua?: string;
+    fbp?: string;
+    fbc?: string;
+    ext?: string;
+    url?: string;
+}
+
+const MAX_TELEGRAM_TEXT_LENGTH = 3900;
+
+function parseCleanSourceUrl(rawUrl?: string): {
+    cleanUrl?: string;
+    isMetaAd: boolean;
+} {
+    if (!rawUrl) return { cleanUrl: undefined, isMetaAd: false };
+    try {
+        const parsed = new URL(rawUrl);
+        const hasFbclid = parsed.searchParams.has("fbclid");
+        const utmSource = parsed.searchParams.get("utm_source")?.toLowerCase();
+        const isMetaAd =
+            hasFbclid ||
+            utmSource === "fb" ||
+            utmSource === "facebook" ||
+            utmSource === "ig";
+        return {
+            cleanUrl: `${parsed.origin}${parsed.pathname}`,
+            isMetaAd,
+        };
+    } catch {
+        const isMetaAd =
+            rawUrl.includes("fbclid=") || rawUrl.includes("utm_source=fb");
+        return {
+            cleanUrl: rawUrl.split("?")[0],
+            isMetaAd,
+        };
+    }
+}
+
+function encodeMetaRef(meta: TelegramMetaRefPayload): string | null {
+    const compact = Object.fromEntries(
+        Object.entries(meta).filter(([, value]) => Boolean(value && String(value).trim()))
+    );
+    if (Object.keys(compact).length === 0) return null;
+    return Buffer.from(JSON.stringify(compact), "utf8").toString("base64url");
 }
 
 export async function sendTelegramOrderNotification(
@@ -43,9 +97,30 @@ export async function sendTelegramOrderNotification(
         : `📦 <b>Item:</b> ${params.productName}\n🎨 <b>Color:</b> ${params.color || "Standard"}\n📏 <b>Size:</b> ${params.size ?? "-"} ${params.quantity ? `(${params.quantity} pcs)` : ""}`;
 
     const productAmount = Math.max(0, params.totalAmount - params.deliveryCharge);
-    const sourceLine = params.sourceUrl ? `\n🔗 <b>URL:</b> ${params.sourceUrl}` : "";
+    const { cleanUrl, isMetaAd } = parseCleanSourceUrl(params.sourceUrl);
+    const sourceLine = cleanUrl
+        ? `\n🔗 <b>URL:</b> ${cleanUrl}${isMetaAd ? " (Meta Ad)" : ""}`
+        : "";
 
-    const message = `
+    const firstName = params.customerName.trim().split(/\s+/)[0] || undefined;
+    const city =
+        params.area?.toLowerCase().includes("inside")
+            ? "dhaka"
+            : params.area || undefined;
+
+    const encodedMeta = encodeMetaRef({
+        fn: firstName,
+        ct: city,
+        ip: params.clientIp,
+        ua: params.clientUserAgent ? params.clientUserAgent.slice(0, 200) : undefined,
+        fbp: params.fbp,
+        fbc: params.fbc,
+        ext: params.externalId,
+        url: cleanUrl,
+    });
+    const metaRefLine = encodedMeta ? `\n🧾 <code>ref:${encodedMeta}</code>` : "";
+
+    const bodyText = `
 🛍️ <b>NEW ${hasMultiItems ? "CART" : "LANDING PAGE"} ORDER!</b>
 ━━━━━━━━━━━━━━━━━━━━
 🆔 <b>Order ID:</b> <code>${params.orderNumber}</code> (${params.orderId})
@@ -59,6 +134,15 @@ ${itemsSummary}
 🕒 <b>Time:</b> ${params.timestamp}${sourceLine}
   `.trim();
 
+    let finalMessage = `${bodyText}${metaRefLine}`;
+    if (finalMessage.length > MAX_TELEGRAM_TEXT_LENGTH) {
+        const allowedBodyLen = Math.max(
+            0,
+            MAX_TELEGRAM_TEXT_LENGTH - metaRefLine.length - 3
+        );
+        finalMessage = `${bodyText.slice(0, allowedBodyLen)}...${metaRefLine}`;
+    }
+
     const confirmCallbackData =
         `confirm|${params.orderNumber}|${productAmount}|${params.cleanPhone}`.slice(0, 64);
     const rejectCallbackData = `reject|${params.orderNumber}`.slice(0, 64);
@@ -68,8 +152,9 @@ ${itemsSummary}
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             chat_id: chatId,
-            text: message,
+            text: finalMessage,
             parse_mode: "HTML",
+            link_preview_options: { is_disabled: true },
             reply_markup: {
                 inline_keyboard: [
                     [
