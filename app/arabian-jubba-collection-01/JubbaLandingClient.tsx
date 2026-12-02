@@ -68,6 +68,31 @@ const JUBBA_SIZE_GUIDE_ROWS = [
     { size: "56 - L", height: `৫'৮" – ৫'১০"`, length: `৫৬"`, chest: `৪৫"`, sleeve: `২৬"`, fit: "Loose" },
 ];
 
+function normalizeSizeKey(size: string): string {
+    return size
+        .trim()
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/\s*-\s*/g, " - ")
+        .replace(/\s+/g, " ")
+        .toUpperCase();
+}
+
+const JUBBA_SIZE_FALLBACK_MAP: Record<string, { height: string; fit: string }> = {
+    "52 - S": { height: `৫'২" – ৫'৪"`, fit: "Slim" },
+    "52 - M": { height: `৫'২" – ৫'৪"`, fit: "Regular" },
+    "52 - L": { height: `৫'২" – ৫'৪"`, fit: "Loose" },
+    "54 - S": { height: `৫'৫" – ৫'৭"`, fit: "Slim" },
+    "54 - M": { height: `৫'৫" – ৫'৭"`, fit: "Regular" },
+    "54 - L": { height: `৫'৫" – ৫'৭"`, fit: "Loose" },
+    "56 - S": { height: `৫'৮" – ৫'১০"`, fit: "Slim" },
+    "56 - M": { height: `৫'৮" – ৫'১০"`, fit: "Regular" },
+    "56 - L": { height: `৫'৮" – ৫'১০"`, fit: "Loose" },
+};
+
+const JUBBA_SIZE_GUIDE_BY_SIZE = new Map(
+    JUBBA_SIZE_GUIDE_ROWS.map((row) => [normalizeSizeKey(row.size), row])
+);
+
 function getColorLabel(name: string): string {
     const cleaned = name
         .replace(/nusrat/gi, "")
@@ -570,8 +595,8 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                 NUSRAT ARABIAN JUBBA COLLECTION
                             </span>
                             <h1 className="mt-3 text-xl font-bold leading-snug text-[#121212] sm:text-3xl">
-                                প্রিমিয়াম অ্যারাবিয়ান জুব্বা <br />
-                                <span className="text-gold">নিখুঁত অ্যারাবিয়ান কাট ও কলার স্টিচিং</span>
+                                প্রিমিয়াম এরাবিয়ান জুব্বা <br />
+                                <span className="text-gold">নিখুঁত এরাবিয়ান কাট ও কলার স্টিচিং</span>
                             </h1>
                             <p className="mt-1.5 text-xs text-[#666666]">
                                 Breathable Fabric • Minimal Collar Stitching • Wrinkle-Free Finish
@@ -603,10 +628,10 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                         {/* Why Us Cards */}
                         <section className="flex flex-col items-center text-center">
                             <h2 className="text-lg font-bold text-[#121212] sm:text-2xl">
-                                কেন নুসরাতের অ্যারাবিয়ান জুব্বা আলাদা?
+                                কেন নুসরাতের এরাবিয়ান জুব্বা আলাদা?
                             </h2>
                             <p className="mt-1 text-[11px] text-[#777777]">
-                                প্রতিটি জুব্বা নিজস্ব দক্ষ কারিগর দ্বারা নিখুঁত অ্যারাবিয়ান কাটে তৈরি করা হয়
+                                প্রতিটি জুব্বা নিজস্ব দক্ষ কারিগর দ্বারা নিখুঁত এরাবিয়ান কাটে তৈরি করা হয়
                             </p>
 
                             <div className="mt-5 grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
@@ -634,7 +659,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                     </div>
                                     <h3 className="text-xs font-bold text-[#121212]">Precise Arabian Cut</h3>
                                     <p className="mt-1 text-[11px] leading-relaxed text-[#666666]">
-                                        আসল অ্যারাবিয়ান প্যাটার্নে তৈরি, যা আপনাকে দেবে রাজকীয় ও পরিপাটি লুক
+                                        আসল এরাবিয়ান প্যাটার্নে তৈরি, যা আপনাকে দেবে রাজকীয় ও পরিপাটি লুক
                                     </p>
                                 </div>
 
@@ -659,7 +684,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                         {/* 9-Color Sanity Jubba Showcase */}
                         <section id="products-section" className="flex flex-col items-center scroll-mt-6">
                             <h2 className="text-lg font-bold text-[#121212] sm:text-2xl">
-                                আমাদের এক্সক্লুসিভ অ্যারাবিয়ান জুব্বা কালেকশন
+                                আমাদের এক্সক্লুসিভ এরাবিয়ান জুব্বা কালেকশন
                             </h2>
                             <p className="mt-1 text-[11px] text-[#777777]">
                                 জুব্বার আসল ছবি ও সাইজ বেছে নিয়ে অর্ডার করতে পারবেন
@@ -718,7 +743,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                             <div className="mx-auto max-w-3xl rounded-2xl border border-[#ededed] bg-white p-2.5 shadow-sm sm:p-8">
                                 <div className="text-center">
                                     <h2 className="text-xl font-bold text-[#121212] sm:text-2xl">
-                                        অ্যারাবিয়ান জুব্বা সাইজ গাইড (Size Guide)
+                                        এরাবিয়ান জুব্বা সাইজ গাইড (Size Guide)
                                     </h2>
                                     <p className="mt-1.5 text-xs text-[#666666] sm:text-sm">
                                         আপনার <strong className="font-semibold text-[#121212]">উচ্চতা</strong> এবং{" "}
@@ -793,16 +818,39 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
 
                         {/* Multi-Item Order Form Section */}
                         <section ref={formRef} className="rounded-xl border border-gold/60 bg-white p-4 shadow-xl sm:p-7">
-                            <div className="border-b border-[#ededed] pb-3 text-center">
-                                <h2 className="text-lg font-bold uppercase tracking-wider text-gold sm:text-2xl">
+                            <div className="border-b border-[#ededed] pb-4 text-center">
+                                <h2 className="text-xl font-bold tracking-wide text-gold sm:text-2xl">
                                     অর্ডার করতে ফর্মটি পূরণ করুন
                                 </h2>
-                                <p className="mt-1 text-[11px] text-[#777777]">
+                                <p className="mt-1 text-sm text-[#4b4b4b]">
                                     একই অর্ডারে একাধিক কালার ও ভিন্ন সাইজ যোগ করতে পারবেন
                                 </p>
+                                <a
+                                    href="tel:+8801869493334"
+                                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gold/40 bg-[#FAF8F5] px-4 py-2.5 text-sm font-medium text-[#121212] transition-colors hover:border-gold hover:bg-gold/10 sm:w-auto"
+                                >
+                                    <svg
+                                        className="h-4 w-4 shrink-0 text-gold"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                                    </svg>
+                                    <span>
+                                        ফর্ম পূরণ করতে সমস্যা হলে সরাসরি কল করে অর্ডার দিন:{" "}
+                                        <span className="font-bold text-[#121212] underline decoration-gold underline-offset-2">
+                                            01869-493334
+                                        </span>
+                                    </span>
+                                </a>
                             </div>
 
-                            <form onSubmit={handleOrderSubmit} className="mt-5 flex flex-col gap-6">
+                            <form onSubmit={handleOrderSubmit} className="mt-6 flex flex-col gap-6">
                                 <div className="hidden" aria-hidden="true">
                                     <input
                                         type="text"
@@ -815,18 +863,23 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                 </div>
 
                                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-                                    {/* Left Column: Dynamic Order Items */}
-                                    <div className="flex flex-col gap-3 border-b border-[#ededed] pb-5 lg:col-span-6 lg:border-b-0 lg:border-r lg:pr-5">
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#121212]">
-                                                আপনার নির্বাচিত জুব্বা ({totalQty} টি)
-                                            </span>
-                                            <span className="text-[11px] font-semibold text-gold">
-                                                Subtotal: ৳{subtotal.toLocaleString()}
+                                    {/* ধাপ ১: কালার ও সাইজ বেছে নিন */}
+                                    <div className="flex flex-col gap-4 rounded-xl border border-[#EAE5DB] bg-[#FAF8F5] p-4 sm:p-5 lg:col-span-6">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE5DB] pb-3">
+                                            <div className="flex items-center gap-2.5">
+                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121212] text-sm font-bold text-gold">
+                                                    ১
+                                                </span>
+                                                <h3 className="text-base font-bold text-[#121212]">
+                                                    কালার ও সাইজ বেছে নিন
+                                                </h3>
+                                            </div>
+                                            <span className="text-sm font-bold text-gold">
+                                                মোট মূল্য: ৳{subtotal.toLocaleString()}
                                             </span>
                                         </div>
 
-                                        <div className="flex flex-col gap-3">
+                                        <div className="flex flex-col gap-3.5">
                                             {orderItems.map((row, idx) => {
                                                 const rowProduct = products.find(
                                                     (p) => p.slug === row.productSlug
@@ -837,24 +890,24 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                 return (
                                                     <div
                                                         key={row.rowId}
-                                                        className="rounded-lg border border-[#EAE5DB] bg-[#FAF8F5] p-3"
+                                                        className="rounded-xl border border-[#EAE5DB] bg-white p-3.5 shadow-sm"
                                                     >
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <div className="flex items-center gap-2.5">
-                                                                <div className="relative h-11 w-9 shrink-0 overflow-hidden rounded border border-[#ededed] bg-white">
+                                                            <div className="flex items-center gap-3">
+                                                                <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded border border-[#ededed] bg-white">
                                                                     <Image
                                                                         src={row.image}
                                                                         alt={row.title}
                                                                         fill
-                                                                        sizes="36px"
+                                                                        sizes="44px"
                                                                         className="object-cover object-top"
                                                                     />
                                                                 </div>
                                                                 <div>
-                                                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#666666]">
+                                                                    <p className="text-xs font-semibold text-[#555555]">
                                                                         জুব্বা #{idx + 1} — কালার নির্বাচন করুন
                                                                     </p>
-                                                                    <p className="text-xs font-bold text-[#121212]">
+                                                                    <p className="text-sm font-bold text-[#121212]">
                                                                         {getColorLabel(row.title)}{" "}
                                                                         <span className="text-gold">• ৳{row.price.toLocaleString()}</span>
                                                                     </p>
@@ -866,7 +919,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                                     type="button"
                                                                     onClick={() => handleRemoveRow(row.rowId)}
                                                                     aria-label="Remove item"
-                                                                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#dedede] bg-white text-sm font-bold text-[#777777] hover:border-red-300 hover:text-red-600"
+                                                                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#dedede] bg-[#FAF8F5] text-base font-bold text-[#555555] hover:border-red-300 hover:text-red-600"
                                                                 >
                                                                     ×
                                                                 </button>
@@ -874,7 +927,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                         </div>
 
                                                         {/* Color Swatch / Thumbnail Pills */}
-                                                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                                        <div className="mt-3 flex flex-wrap gap-2">
                                                             {products.map((p) => {
                                                                 const isColorActive = p.slug === row.productSlug;
                                                                 return (
@@ -887,17 +940,17 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                                                 p.slug
                                                                             )
                                                                         }
-                                                                        className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] transition-all ${isColorActive
+                                                                        className={`flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1.5 text-[13px] transition-all ${isColorActive
                                                                             ? "border-gold bg-gold/15 font-bold text-[#121212] ring-1 ring-gold"
-                                                                            : "border-[#dedede] bg-white text-[#4b4b4b] hover:border-gold/60"
+                                                                            : "border-[#dedede] bg-white font-medium text-[#333333] hover:border-gold/60"
                                                                             }`}
                                                                     >
-                                                                        <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-[#ededed] bg-[#f5f5f5]">
+                                                                        <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#ededed] bg-[#f5f5f5]">
                                                                             <Image
                                                                                 src={p.frontImage}
                                                                                 alt={getColorLabel(p.name)}
                                                                                 fill
-                                                                                sizes="20px"
+                                                                                sizes="32px"
                                                                                 className="object-cover object-top"
                                                                             />
                                                                         </span>
@@ -907,14 +960,22 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                             })}
                                                         </div>
 
-                                                        {/* Clickable Size Buttons */}
-                                                        <div className="mt-3">
-                                                            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-[#666666]">
-                                                                সাইজ নির্বাচন করুন:
+                                                        {/* Clickable Self-Explanatory Size Buttons */}
+                                                        <div className="mt-4">
+                                                            <label className="mb-2 block text-sm font-semibold text-[#121212]">
+                                                                সাইজ নির্বাচন করুন (উচ্চতা ও ফিট দেখে নিন):
                                                             </label>
-                                                            <div className="grid grid-cols-3 gap-1.5">
+                                                            <div className="grid grid-cols-3 gap-2">
                                                                 {rowSizes.map((s) => {
                                                                     const isSizeActive = row.size === s;
+                                                                    const displaySize = s.trim().replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, " ");
+                                                                    const normalizedKey = normalizeSizeKey(s);
+                                                                    const sizeInfo =
+                                                                        JUBBA_SIZE_GUIDE_BY_SIZE.get(normalizedKey) ??
+                                                                        JUBBA_SIZE_FALLBACK_MAP[normalizedKey];
+                                                                    const heightFitText = sizeInfo
+                                                                        ? `${sizeInfo.height.replace(/\s*–\s*/g, "–")} • ${sizeInfo.fit}`
+                                                                        : "";
                                                                     return (
                                                                         <button
                                                                             key={s}
@@ -925,12 +986,24 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                                                     s
                                                                                 )
                                                                             }
-                                                                            className={`cursor-pointer rounded border py-1.5 text-center text-xs transition-all ${isSizeActive
-                                                                                ? "border-[#121212] bg-[#121212] font-bold text-white"
-                                                                                : "border-[#dedede] bg-white text-[#121212] hover:border-gold"
+                                                                            className={`flex min-h-[54px] cursor-pointer flex-col items-center justify-center rounded-lg border px-1 py-2 text-center transition-all ${isSizeActive
+                                                                                ? "border-[#121212] bg-[#121212] text-white shadow-sm"
+                                                                                : "border-[#dedede] bg-[#FAF8F5] text-[#121212] hover:border-gold"
                                                                                 }`}
                                                                         >
-                                                                            {s}
+                                                                            <span className="text-sm font-bold leading-tight">
+                                                                                {displaySize}
+                                                                            </span>
+                                                                            {heightFitText && (
+                                                                                <span
+                                                                                    className={`mt-0.5 whitespace-nowrap text-[10.5px] font-medium leading-tight sm:text-[11px] ${isSizeActive
+                                                                                        ? "text-gold"
+                                                                                        : "text-[#555555]"
+                                                                                        }`}
+                                                                                >
+                                                                                    {heightFitText}
+                                                                                </span>
+                                                                            )}
                                                                         </button>
                                                                     );
                                                                 })}
@@ -938,18 +1011,19 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                         </div>
 
                                                         {/* Quantity Stepper & Line Subtotal */}
-                                                        <div className="mt-3 flex items-center justify-between border-t border-[#EAE5DB] pt-2.5">
-                                                            <div className="flex h-8 items-center justify-between rounded border border-[#dedede] bg-white px-2">
+                                                        <div className="mt-3.5 flex items-center justify-between border-t border-[#EAE5DB] pt-3">
+                                                            <div className="flex h-10 items-center justify-between rounded-lg border border-[#dedede] bg-[#FAF8F5] px-2">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() =>
                                                                         handleRowQtyChange(row.rowId, -1)
                                                                     }
-                                                                    className="cursor-pointer px-1.5 text-sm font-bold text-[#121212] hover:text-gold"
+                                                                    aria-label="Decrease quantity"
+                                                                    className="cursor-pointer px-2.5 text-base font-bold text-[#121212] hover:text-gold"
                                                                 >
                                                                     -
                                                                 </button>
-                                                                <span className="px-2 text-xs font-bold text-[#121212]">
+                                                                <span className="px-3 text-sm font-bold text-[#121212]">
                                                                     {row.qty}
                                                                 </span>
                                                                 <button
@@ -957,18 +1031,19 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                                     onClick={() =>
                                                                         handleRowQtyChange(row.rowId, 1)
                                                                     }
-                                                                    className="cursor-pointer px-1.5 text-sm font-bold text-[#121212] hover:text-gold"
+                                                                    aria-label="Increase quantity"
+                                                                    className="cursor-pointer px-2.5 text-base font-bold text-[#121212] hover:text-gold"
                                                                 >
                                                                     +
                                                                 </button>
                                                             </div>
-                                                            <span className="text-xs font-bold text-gold">
+                                                            <span className="text-sm font-bold text-gold">
                                                                 ৳{(row.price * row.qty).toLocaleString()}
                                                             </span>
                                                         </div>
 
                                                         {rowSizeHelper && (
-                                                            <p className="mt-2 border-l-2 border-gold bg-white px-2 py-1 text-[10px] text-[#333333]">
+                                                            <p className="mt-2.5 border-l-2 border-gold bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-medium text-[#222222]">
                                                                 {rowSizeHelper}
                                                             </p>
                                                         )}
@@ -980,151 +1055,193 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                         <button
                                             type="button"
                                             onClick={handleAddRow}
-                                            className="w-full cursor-pointer rounded-lg border-2 border-dashed border-gold/70 bg-[#FAF8F5] px-3 py-2.5 text-xs font-bold text-[#121212] transition-colors hover:bg-gold/10"
+                                            className="h-12 w-full cursor-pointer rounded-lg border-2 border-dashed border-gold/80 bg-white px-4 text-sm font-bold text-[#121212] transition-colors hover:bg-gold/10"
                                         >
-                                            + আরও একটি জুব্বা / ভিন্ন সাইজ যোগ করুন (Add Another Color or Size)
+                                            + আরও ১টি জুব্বা যোগ করুন
                                         </button>
                                     </div>
 
-                                    {/* Right Column: Customer Info & Totals */}
-                                    <div className="flex flex-col gap-3.5 lg:col-span-6">
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#121212]">
-                                            বিলিং ও ডেলিভারির তথ্য
-                                        </span>
+                                    {/* Right Column: ধাপ ২ ও ধাপ ৩ */}
+                                    <div className="flex flex-col gap-5 lg:col-span-6">
+                                        {/* ধাপ ২: আপনার নাম, মোবাইল ও ঠিকানা দিন */}
+                                        <div className="flex flex-col gap-4 rounded-xl border border-[#EAE5DB] bg-[#FAF8F5] p-4 sm:p-5">
+                                            <div className="flex items-center gap-2.5 border-b border-[#EAE5DB] pb-3">
+                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121212] text-sm font-bold text-gold">
+                                                    ২
+                                                </span>
+                                                <h3 className="text-base font-bold text-[#121212]">
+                                                    আপনার নাম, মোবাইল ও ঠিকানা দিন
+                                                </h3>
+                                            </div>
 
-                                        <div>
-                                            <label className="mb-1 block text-[11px] font-medium text-[#4b4b4b]">
-                                                আপনার নাম *
-                                            </label>
-                                            <input
-                                                type="text"
-                                                required
-                                                value={customerName}
-                                                onChange={(e) => setCustomerName(e.target.value)}
-                                                placeholder="আপনার পুরো নাম লিখুন"
-                                                className="h-10 w-full rounded border border-[#ededed] bg-[#fafafa] px-3 text-xs text-[#121212] outline-none focus:border-gold focus:bg-white"
-                                            />
-                                        </div>
+                                            <div>
+                                                <label className="mb-1.5 block text-sm font-semibold text-[#121212]">
+                                                    আপনার নাম *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    value={customerName}
+                                                    onChange={(e) => setCustomerName(e.target.value)}
+                                                    placeholder="আপনার পুরো নাম লিখুন"
+                                                    className="h-12 w-full rounded-lg border border-[#d4d4d4] bg-white px-3.5 text-base text-[#121212] placeholder:text-sm placeholder:text-[#767676] outline-none transition-colors focus:border-gold"
+                                                />
+                                            </div>
 
-                                        <div>
-                                            <label className="mb-1 block text-[11px] font-medium text-[#4b4b4b]">
-                                                মোবাইল নম্বর *
-                                            </label>
-                                            <input
-                                                type="tel"
-                                                required
-                                                value={customerPhone}
-                                                onChange={(e) => {
-                                                    const val = e.target.value;
-                                                    setCustomerPhone(val);
-                                                    captureAbandonedLead(val);
-                                                }}
-                                                onBlur={handlePhoneBlur}
-                                                placeholder="017XXXXXXXX"
-                                                className="w-full rounded border border-[#ededed] bg-[#fafafa] px-3.5 py-2.5 text-xs text-[#121212] placeholder:text-[#9b9b9b] transition-colors focus:border-gold focus:bg-white focus:outline-none"
-                                            />
-                                        </div>
+                                            <div>
+                                                <label className="mb-1.5 block text-sm font-semibold text-[#121212]">
+                                                    মোবাইল নম্বর *
+                                                </label>
+                                                <input
+                                                    type="tel"
+                                                    required
+                                                    value={customerPhone}
+                                                    onChange={(e) => {
+                                                        const val = e.target.value;
+                                                        setCustomerPhone(val);
+                                                        captureAbandonedLead(val);
+                                                    }}
+                                                    onBlur={handlePhoneBlur}
+                                                    placeholder="017XXXXXXXX"
+                                                    className="h-12 w-full rounded-lg border border-[#d4d4d4] bg-white px-3.5 text-base text-[#121212] placeholder:text-sm placeholder:text-[#767676] outline-none transition-colors focus:border-gold"
+                                                />
+                                            </div>
 
-                                        <div>
-                                            <label className="mb-1 block text-[11px] font-medium text-[#4b4b4b]">
-                                                সম্পূর্ণ ডেলিভারি ঠিকানা *
-                                            </label>
-                                            <input
-                                                type="text"
-                                                required
-                                                value={customerAddress}
-                                                onChange={(e) => setCustomerAddress(e.target.value)}
-                                                placeholder="বাসা নম্বর, রোড, এলাকা, জেলা"
-                                                className="h-10 w-full rounded border border-[#ededed] bg-[#fafafa] px-3 text-xs text-[#121212] outline-none focus:border-gold focus:bg-white"
-                                            />
-                                        </div>
+                                            <div>
+                                                <label className="mb-1.5 block text-sm font-semibold text-[#121212]">
+                                                    সম্পূর্ণ ডেলিভারি ঠিকানা *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    value={customerAddress}
+                                                    onChange={(e) => setCustomerAddress(e.target.value)}
+                                                    placeholder="বাসা নম্বর, রোড, এলাকা, জেলা"
+                                                    className="h-12 w-full rounded-lg border border-[#d4d4d4] bg-white px-3.5 text-base text-[#121212] placeholder:text-sm placeholder:text-[#767676] outline-none transition-colors focus:border-gold"
+                                                />
+                                            </div>
 
-                                        <div className="flex flex-col gap-1 pt-1">
-                                            <label className="text-[11px] font-medium text-[#4b4b4b]">
-                                                ডেলিভারি এলাকা
-                                            </label>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setDeliveryArea("inside")}
-                                                    className={`cursor-pointer rounded border p-2 text-center text-xs transition-all ${deliveryArea === "inside"
-                                                        ? "border-gold bg-gold/15 font-bold text-[#121212] ring-1 ring-gold"
-                                                        : "border-[#ededed] bg-[#fafafa] text-[#4b4b4b]"
-                                                        }`}
-                                                >
-                                                    <div>ঢাকা সিটির ভেতরে</div>
-                                                    <div className="font-bold text-gold">
-                                                        {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳৮০"}
-                                                    </div>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setDeliveryArea("outside")}
-                                                    className={`cursor-pointer rounded border p-2 text-center text-xs transition-all ${deliveryArea === "outside"
-                                                        ? "border-gold bg-gold/15 font-bold text-[#121212] ring-1 ring-gold"
-                                                        : "border-[#ededed] bg-[#fafafa] text-[#4b4b4b]"
-                                                        }`}
-                                                >
-                                                    <div>ঢাকা সিটির বাইরে</div>
-                                                    <div className="font-bold text-gold">
-                                                        {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳১১০"}
-                                                    </div>
-                                                </button>
+                                            <div className="flex flex-col gap-2 pt-1">
+                                                <label className="text-sm font-semibold text-[#121212]">
+                                                    ডেলিভারি এলাকা বেছে নিন
+                                                </label>
+                                                <div className="grid grid-cols-2 gap-2.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeliveryArea("inside")}
+                                                        className={`cursor-pointer rounded-lg border px-3 py-3 text-center text-sm transition-all ${deliveryArea === "inside"
+                                                            ? "border-gold bg-gold/15 font-bold text-[#121212] ring-1 ring-gold"
+                                                            : "border-[#d4d4d4] bg-white font-medium text-[#333333]"
+                                                            }`}
+                                                    >
+                                                        <div>ঢাকা সিটির ভেতরে</div>
+                                                        <div className="mt-0.5 text-base font-bold text-gold">
+                                                            {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳৮০"}
+                                                        </div>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeliveryArea("outside")}
+                                                        className={`cursor-pointer rounded-lg border px-3 py-3 text-center text-sm transition-all ${deliveryArea === "outside"
+                                                            ? "border-gold bg-gold/15 font-bold text-[#121212] ring-1 ring-gold"
+                                                            : "border-[#d4d4d4] bg-white font-medium text-[#333333]"
+                                                            }`}
+                                                    >
+                                                        <div>ঢাকা সিটির বাইরে</div>
+                                                        <div className="mt-0.5 text-base font-bold text-gold">
+                                                            {qualifiesForFreeDelivery ? "ফ্রি (০৳)" : "৳১১০"}
+                                                        </div>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div className="rounded border border-gold/30 bg-gold/10 p-2.5 text-[11px] text-[#4b4b4b]">
-                                            <span className="font-bold text-[#121212]">পেমেন্ট পদ্ধতি:</span> ক্যাশ অন ডেলিভারি (সাথে সহজ সাইজ এক্সচেঞ্জ সুবিধা)
-                                        </div>
-
-                                        <div className="space-y-1.5 rounded border border-[#ededed] bg-[#fafafa] p-3 text-xs">
-                                            <div className="flex justify-between text-[#777777]">
-                                                <span>সাবটোটাল ({totalQty} টি জুব্বা):</span>
-                                                <span>৳{subtotal.toLocaleString()}</span>
+                                        {/* ধাপ ৩: বিল ও অর্ডার কনফার্মেশন */}
+                                        <div className="flex flex-col gap-3.5 rounded-xl border border-[#EAE5DB] bg-[#FAF8F5] p-4 sm:p-5">
+                                            <div className="flex items-center gap-2.5 border-b border-[#EAE5DB] pb-3">
+                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#121212] text-sm font-bold text-gold">
+                                                    ৩
+                                                </span>
+                                                <h3 className="text-base font-bold text-[#121212]">
+                                                    বিল ও অর্ডার কনফার্মেশন
+                                                </h3>
                                             </div>
-                                            <div className="flex items-center justify-between text-[#777777]">
-                                                <span>ডেলিভারি চার্জ:</span>
-                                                {qualifiesForFreeDelivery ? (
-                                                    <span className="flex items-center gap-1.5">
-                                                        <span className="text-[#999999] line-through">
-                                                            ৳{standardDeliveryCharge}
-                                                        </span>
-                                                        <span className="font-bold text-gold">ফ্রি (০৳)</span>
+
+                                            <div className="rounded-lg border border-gold/30 bg-gold/10 px-3.5 py-2.5 text-sm text-[#121212]">
+                                                <span className="font-bold">পেমেন্ট পদ্ধতি:</span> ক্যাশ অন ডেলিভারি (হাতে পেয়ে খুলে দেখে পেমেন্ট করুন)
+                                            </div>
+
+                                            <div className="space-y-2 rounded-lg border border-[#EAE5DB] bg-white p-3.5 text-sm">
+                                                <div className="space-y-1.5 border-b border-[#ededed] pb-2.5">
+                                                    {orderItems.map((item) => (
+                                                        <div
+                                                            key={item.rowId}
+                                                            className="flex items-center justify-between gap-2 text-sm text-[#333333]"
+                                                        >
+                                                            <span className="truncate">
+                                                                {getColorLabel(item.title)} ({item.size}) × {item.qty}
+                                                            </span>
+                                                            <span className="shrink-0 font-semibold text-[#121212]">
+                                                                ৳{(item.price * item.qty).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+
+                                                <div className="flex justify-between text-[#4b4b4b]">
+                                                    <span>মোট মূল্য ({totalQty} টি জুব্বা):</span>
+                                                    <span className="font-semibold text-[#121212]">
+                                                        ৳{subtotal.toLocaleString()}
                                                     </span>
+                                                </div>
+                                                <div className="flex items-center justify-between text-[#4b4b4b]">
+                                                    <span>ডেলিভারি চার্জ:</span>
+                                                    {qualifiesForFreeDelivery ? (
+                                                        <span className="flex items-center gap-1.5">
+                                                            <span className="text-[#888888] line-through">
+                                                                ৳{standardDeliveryCharge}
+                                                            </span>
+                                                            <span className="font-bold text-gold">ফ্রি (০৳)</span>
+                                                        </span>
+                                                    ) : (
+                                                        <span className="font-semibold text-[#121212]">
+                                                            ৳{deliveryCharge}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                {qualifiesForFreeDelivery ? (
+                                                    <p className="text-sm font-semibold text-gold">
+                                                        ✓ ২টি জুব্বার অর্ডারে ফ্রি হোম ডেলিভারি প্রযোজ্য হয়েছে!
+                                                    </p>
                                                 ) : (
-                                                    <span>৳{deliveryCharge}</span>
+                                                    <p className="text-sm font-semibold text-gold">
+                                                        ২টি নিলেই ডেলিভারি ফ্রি!
+                                                    </p>
                                                 )}
+                                                <div className="flex items-center justify-between border-t border-[#ededed] pt-2.5 text-base font-bold text-[#121212]">
+                                                    <span>সর্বমোট প্রদেয়:</span>
+                                                    <span className="text-lg text-gold">
+                                                        ৳{grandTotal.toLocaleString()}
+                                                    </span>
+                                                </div>
                                             </div>
-                                            {qualifiesForFreeDelivery ? (
-                                                <p className="text-[11px] font-semibold text-gold">
-                                                    ✓ ৳৩,৯৯৯+ অর্ডারে ফ্রি হোম ডেলিভারি প্রযোজ্য হয়েছে!
-                                                </p>
-                                            ) : (
-                                                <p className="text-[11px] font-semibold text-gold">
-                                                    আরও ১টি জুব্বা যোগ করলেই ডেলিভারি চার্জ সম্পূর্ণ ফ্রি! (Free Delivery on ৳3,999+)
+
+                                            {errorMessage && (
+                                                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600">
+                                                    {errorMessage}
                                                 </p>
                                             )}
-                                            <div className="flex justify-between border-t border-[#ededed] pt-1.5 text-xs font-bold text-[#121212]">
-                                                <span>সর্বমোট প্রদেয় (COD):</span>
-                                                <span className="text-sm text-gold">
-                                                    ৳{grandTotal.toLocaleString()}
-                                                </span>
-                                            </div>
+
+                                            <button
+                                                type="submit"
+                                                disabled={isSubmitting}
+                                                className="mt-1 flex h-14 w-full cursor-pointer items-center justify-center rounded-lg border border-gold bg-gold text-[16px] font-bold tracking-wide text-[#121212] shadow-md transition-all hover:bg-gold-hover hover:text-white disabled:opacity-50"
+                                            >
+                                                {isSubmitting
+                                                    ? "অর্ডার প্রক্রিয়াকরণ হচ্ছে..."
+                                                    : `অর্ডার কনফার্ম করুন • ৳${grandTotal.toLocaleString()}`}
+                                            </button>
                                         </div>
-
-                                        {errorMessage && (
-                                            <p className="text-xs text-red-500">{errorMessage}</p>
-                                        )}
-
-                                        <button
-                                            type="submit"
-                                            disabled={isSubmitting}
-                                            className="mt-1 flex h-12 w-full cursor-pointer items-center justify-center rounded border border-gold bg-gold text-xs font-bold uppercase tracking-wider text-[#121212] shadow-md transition-all hover:bg-gold-hover hover:text-white disabled:opacity-50"
-                                        >
-                                            {isSubmitting
-                                                ? "প্রসেসিং হচ্ছে..."
-                                                : `অর্ডার কনফার্ম করুন • ৳${grandTotal.toLocaleString()}`}
-                                        </button>
                                     </div>
                                 </div>
                             </form>
@@ -1140,7 +1257,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                         নতুন অফার ও কালেকশনের আপডেট পান
                     </h4>
                     <p className="mt-1 text-[11px] text-[#666666]">
-                        আমাদের এক্সক্লুসিভ ডিসকাউন্ট ও নতুন অ্যারাবিয়ান জুব্বা লঞ্চের নোটিফিকেশন পেতে ইমেইল সাবস্ক্রাইব করুন
+                        আমাদের এক্সক্লুসিভ ডিসকাউন্ট ও নতুন জুব্বা লঞ্চের নোটিফিকেশন পেতে ইমেইল সাবস্ক্রাইব করুন
                     </p>
                     <form onSubmit={handleNewsletterSubmit} className="mt-3.5 flex gap-2">
                         <input

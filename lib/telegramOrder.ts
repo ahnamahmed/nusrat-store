@@ -71,6 +71,13 @@ function parseCleanSourceUrl(rawUrl?: string): {
     }
 }
 
+function escapeHtml(value: string): string {
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
 function encodeMetaRef(meta: TelegramMetaRefPayload): string | null {
     const compact = Object.fromEntries(
         Object.entries(meta).filter(([, value]) => Boolean(value && String(value).trim()))
@@ -91,15 +98,15 @@ export async function sendTelegramOrderNotification(
         ? params.items!
             .map(
                 (item) =>
-                    `• ${item.title || "Item"} — Size: ${item.size || "-"} × ${item.qty || 1} (৳${(Number(item.price) || 0) * (Number(item.qty) || 1)})`
+                    `• ${escapeHtml(item.title || "Item")} — Size: ${escapeHtml(String(item.size || "-"))} × ${item.qty || 1} (৳${(Number(item.price) || 0) * (Number(item.qty) || 1)})`
             )
             .join("\n")
-        : `📦 <b>Item:</b> ${params.productName}\n🎨 <b>Color:</b> ${params.color || "Standard"}\n📏 <b>Size:</b> ${params.size ?? "-"} ${params.quantity ? `(${params.quantity} pcs)` : ""}`;
+        : `📦 <b>Item:</b> ${escapeHtml(params.productName)}\n🎨 <b>Color:</b> ${escapeHtml(params.color || "Standard")}\n📏 <b>Size:</b> ${escapeHtml(String(params.size ?? "-"))} ${params.quantity ? `(${params.quantity} pcs)` : ""}`;
 
     const productAmount = Math.max(0, params.totalAmount - params.deliveryCharge);
     const { cleanUrl, isMetaAd } = parseCleanSourceUrl(params.sourceUrl);
     const sourceLine = cleanUrl
-        ? `\n🔗 <b>URL:</b> ${cleanUrl}${isMetaAd ? " (Meta Ad)" : ""}`
+        ? `\n🔗 <b>URL:</b> ${escapeHtml(cleanUrl)}${isMetaAd ? " (Meta Ad)" : ""}`
         : "";
 
     const firstName = params.customerName.trim().split(/\s+/)[0] || undefined;
@@ -118,20 +125,22 @@ export async function sendTelegramOrderNotification(
         ext: params.externalId,
         url: cleanUrl,
     });
-    const metaRefLine = encodedMeta ? `\n🧾 <code>ref:${encodedMeta}</code>` : "";
+    const metaRefLine = encodedMeta
+        ? `\n<tg-spoiler>🧾 <code>ref:${encodedMeta}</code></tg-spoiler>`
+        : "";
 
     const bodyText = `
 🛍️ <b>NEW ${hasMultiItems ? "CART" : "LANDING PAGE"} ORDER!</b>
 ━━━━━━━━━━━━━━━━━━━━
-🆔 <b>Order ID:</b> <code>${params.orderNumber}</code> (${params.orderId})
+🆔 <b>Order ID:</b> <code>${escapeHtml(params.orderNumber)}</code> (${escapeHtml(params.orderId)})
 ${itemsSummary}
 🚚 <b>Delivery:</b> ${params.deliveryCharge === 0 ? "ফ্রি (৳0)" : `৳${params.deliveryCharge}`}
 💵 <b>Total:</b> ৳${params.totalAmount} (COD)
 
-👤 <b>Customer:</b> ${params.customerName}
-📞 <b>Phone:</b> <code>${params.cleanPhone}</code>
-📍 <b>Address:</b> ${params.address} (${params.area || ""})
-🕒 <b>Time:</b> ${params.timestamp}${sourceLine}
+👤 <b>Customer:</b> ${escapeHtml(params.customerName)}
+📞 <b>Phone:</b> <code>${escapeHtml(params.cleanPhone)}</code>
+📍 <b>Address:</b> ${escapeHtml(params.address)} (${escapeHtml(params.area || "")})
+🕒 <b>Time:</b> ${escapeHtml(params.timestamp)}${sourceLine}
   `.trim();
 
     let finalMessage = `${bodyText}${metaRefLine}`;
@@ -147,7 +156,7 @@ ${itemsSummary}
         `confirm|${params.orderNumber}|${productAmount}|${params.cleanPhone}`.slice(0, 64);
     const rejectCallbackData = `reject|${params.orderNumber}`.slice(0, 64);
 
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -170,5 +179,32 @@ ${itemsSummary}
                 ],
             },
         }),
-    }).catch((err) => console.error("Telegram notification error:", err));
+    });
+
+    if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        throw new Error(
+            `Telegram sendMessage failed (${res.status}): ${errBody.slice(0, 300)}`
+        );
+    }
+}
+
+export async function sendTelegramErrorAlert(message: string): Promise<void> {
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.TELEGRAM_CHAT_ID;
+    if (!botToken || !chatId) return;
+
+    try {
+        await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                chat_id: chatId,
+                text: message.slice(0, 3900),
+                link_preview_options: { is_disabled: true },
+            }),
+        });
+    } catch (alertErr) {
+        console.error("Telegram fallback error alert failed:", alertErr);
+    }
 }

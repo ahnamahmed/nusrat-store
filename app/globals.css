@@ -8,8 +8,6 @@
   --color-gold-light: #DFCA95;
   --color-gold-dark: #82662C;
   --color-gold-tint: rgba(197, 160, 89, 0.12);
-
-  --font-bengali: var(--font-hind-siliguri), system-ui, sans-serif;
 }
 
 :root {
@@ -27,20 +25,25 @@
   --token-gold-tint: rgba(197, 160, 89, 0.12);
 }
 
-body {
-  font-family: var(--font-geist), var(--font-hind-siliguri), sans-serif;
-  color: var(--token-dark);
-  background-color: var(--token-white);
+@layer base {
+  body {
+    color: var(--token-dark);
+    background-color: var(--token-white);
+  }
+
+  h1,
+  h2,
+  .font-serif-sc {
+    font-family: var(--font-cormorant), serif;
+  }
+}
+
+.font-bengali {
+  font-family: var(--font-bengali), "Baloo Da 2", sans-serif !important;
 }
 
 /* Luxury text selection highlight */
 ::selection {
   background-color: #C5A059;
   color: #121212;
-}
-
-h1,
-h2,
-.font-serif-sc {
-  font-family: var(--font-cormorant), serif;
 }

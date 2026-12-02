@@ -1,15 +1,22 @@
 const JUBBA_HEIGHT_BY_LENGTH: Record<string, string> = {
-    "52": "৫'৩\"–৫'৫\"",
-    "54": "৫'৬\"–৫'৭\"",
+    "52": "৫'২\"–৫'৪\"",
+    "54": "৫'৫\"–৫'৭\"",
     "56": "৫'৮\"–৫'১০\"",
     "58": "৫'১১\"+",
 };
 
+const JUBBA_LENGTH_BN: Record<string, string> = {
+    "52": "৫২\"",
+    "54": "৫৪\"",
+    "56": "৫৬\"",
+    "58": "৫৮\"",
+};
+
 const JUBBA_CHEST_BY_FIT: Record<string, string> = {
-    S: "৪০–৪২ ইঞ্চি",
-    M: "৪২–৪৪ ইঞ্চি",
-    L: "৪৪–৪৬ ইঞ্চি",
-    XL: "৪৬–৪৮ ইঞ্চি",
+    S: "৪১\" (Slim)",
+    M: "৪৩\" (Regular)",
+    L: "৪৫\" (Loose)",
+    XL: "৪৭\" (Extra Loose)",
 };
 
 const PANJABI_HEIGHT_BY_SIZE: Record<number, string> = {
@@ -21,16 +28,20 @@ const PANJABI_HEIGHT_BY_SIZE: Record<number, string> = {
 };
 
 export function getSizeHelperText(size: string | number): string | null {
-    const label = String(size).trim();
+    const label = String(size)
+        .trim()
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/\s+/g, " ");
     if (!label) return null;
 
-    const jubbaMatch = label.match(/^(52|54|56|58)(?:\s*[-–]\s*(S|M|L|XL))?$/i);
+    const jubbaMatch = label.match(/^(52|54|56|58)(?:\s*-\s*(S|M|L|XL))?$/i);
     if (jubbaMatch) {
         const length = jubbaMatch[1];
         const fit = jubbaMatch[2]?.toUpperCase();
         const height = JUBBA_HEIGHT_BY_LENGTH[length] || "";
-        const chest = fit ? JUBBA_CHEST_BY_FIT[fit] : "৪২–৪৬ ইঞ্চি (আমিরাতি ফিট)";
-        return `সাইজ ${label}: উচ্চতা ${height} | বডি ${chest} | লম্বা ${length} ইঞ্চি`;
+        const chest = fit ? JUBBA_CHEST_BY_FIT[fit] : "৪১\"–৪৫\" (আমিরাতি ফিট)";
+        const lengthBn = JUBBA_LENGTH_BN[length] || length;
+        return `সাইজ ${label}: উচ্চতা ${height} | বুক ${chest} | লম্বা ${lengthBn}`;
     }
 
     const numericSize = Number(label);

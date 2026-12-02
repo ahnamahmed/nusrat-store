@@ -47,14 +47,26 @@ async function answerCallback(
     text?: string,
     showAlert = false
 ) {
-    await fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            callback_query_id: callbackQueryId,
-            ...(text ? { text: text.slice(0, 195), show_alert: showAlert } : {}),
-        }),
-    }).catch((err) => console.error("Telegram answerCallbackQuery error:", err));
+    try {
+        const res = await fetch(
+            `https://api.telegram.org/bot${botToken}/answerCallbackQuery`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    callback_query_id: callbackQueryId,
+                    ...(text
+                        ? { text: text.slice(0, 195), show_alert: showAlert }
+                        : {}),
+                }),
+            }
+        );
+        if (!res.ok) {
+            console.error("Telegram answerCallbackQuery HTTP error:", res.status);
+        }
+    } catch (err) {
+        console.error("Telegram answerCallbackQuery error:", err);
+    }
 }
 
 async function editTelegramMessage(
@@ -63,17 +75,27 @@ async function editTelegramMessage(
     messageId: number,
     text: string
 ) {
-    await fetch(`https://api.telegram.org/bot${botToken}/editMessageText`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            chat_id: chatId,
-            message_id: messageId,
-            text,
-            link_preview_options: { is_disabled: true },
-            reply_markup: { inline_keyboard: [] },
-        }),
-    }).catch((err) => console.error("Telegram editMessageText error:", err));
+    try {
+        const res = await fetch(
+            `https://api.telegram.org/bot${botToken}/editMessageText`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    message_id: messageId,
+                    text,
+                    link_preview_options: { is_disabled: true },
+                    reply_markup: { inline_keyboard: [] },
+                }),
+            }
+        );
+        if (!res.ok) {
+            console.error("Telegram editMessageText HTTP error:", res.status);
+        }
+    } catch (err) {
+        console.error("Telegram editMessageText error:", err);
+    }
 }
 
 export async function POST(req: Request) {

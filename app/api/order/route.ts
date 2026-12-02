@@ -1,20 +1,45 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { validateOrderFields } from "@/lib/checkoutProtection";
-import { sendTelegramOrderNotification } from "@/lib/telegramOrder";
+import {
+    sendTelegramErrorAlert,
+    sendTelegramOrderNotification,
+} from "@/lib/telegramOrder";
 
 export async function POST(req: Request) {
+    let customerName = "";
+    let customerPhone = "";
+
     try {
-        const data = await req.json();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let data: Record<string, any>;
+        try {
+            const parsed = await req.json();
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                return NextResponse.json(
+                    { success: false, error: "Invalid request payload." },
+                    { status: 400 }
+                );
+            }
+            data = parsed;
+        } catch {
+            return NextResponse.json(
+                { success: false, error: "Malformed JSON payload." },
+                { status: 400 }
+            );
+        }
 
         // Silently drop bot submissions caught by the honeypot field
         if (typeof data.website_hp === "string" && data.website_hp.trim().length > 0) {
             return NextResponse.json({ success: true });
         }
 
+        customerName = String(data.customer?.name || "").trim();
+        customerPhone = String(data.customer?.phone || "").trim();
+
         const validation = validateOrderFields({
-            phone: String(data.customer?.phone || ""),
-            name: String(data.customer?.name || ""),
+            phone: customerPhone,
+            name: customerName,
             address: String(data.customer?.address || ""),
         });
 
@@ -26,6 +51,7 @@ export async function POST(req: Request) {
         }
 
         const cleanPhone = validation.cleanPhone;
+        customerPhone = cleanPhone;
         const headers = req.headers;
 
         const clientIp =
@@ -88,6 +114,14 @@ export async function POST(req: Request) {
         return NextResponse.json({ success: true, orderId, order_number: orderNumber });
     } catch (error) {
         console.error("Order error:", error);
+        const errMsg = error instanceof Error ? error.message : String(error);
+        const alertText = [
+            "⚠️ ORDER ERROR:",
+            `Name: ${customerName || "Unknown"}`,
+            `Phone: ${customerPhone || "Unknown"}`,
+            `Error: ${errMsg}`,
+        ].join("\n");
+        await sendTelegramErrorAlert(alertText);
         return NextResponse.json({ success: false }, { status: 500 });
     }
 }

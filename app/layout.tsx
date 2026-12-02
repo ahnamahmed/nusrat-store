@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_SC, Geist } from "next/font/google";
-import { Hind_Siliguri } from "next/font/google";
+import { Baloo_Da_2, Cormorant_SC, Geist } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from "@vercel/analytics/next"
 import { SiteShell } from "@/components/SiteShell";
 import { CartProvider } from "@/context/CartContext";
 
-const hindSiliguri = Hind_Siliguri({
+const balooDa2 = Baloo_Da_2({
   weight: ["400", "500", "600", "700"],
-  subsets: ["bengali"],
-  variable: "--font-hind-siliguri",
+  subsets: ["bengali", "latin"],
+  variable: "--font-bengali",
   display: "swap",
 });
 
@@ -56,8 +55,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${cormorantSC.variable} ${geist.variable} ${hindSiliguri.variable}`}>
-      <body className="bg-white text-[#121212] font-sans antialiased selection:bg-[#121212] selection:text-white">
+    <html lang="en" className={`${cormorantSC.variable} ${geist.variable} ${balooDa2.variable}`}>
+      <body className={`${balooDa2.className} bg-white text-[#121212] antialiased selection:bg-[#121212] selection:text-white`}>
         <CartProvider>
           <SiteShell>{children}</SiteShell>
         </CartProvider>
