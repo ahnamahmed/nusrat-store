@@ -152,7 +152,8 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
     const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderSnapshot | null>(null);
     const [errorMessage, setErrorMessage] = useState("");
     const [hasTrackedCheckout, setHasTrackedCheckout] = useState(false);
-    const [newsletterEmail, setNewsletterEmail] = useState("");
+    const [newsletterPhone, setNewsletterPhone] = useState("");
+    const [newsletterError, setNewsletterError] = useState("");
     const [newsletterStatus, setNewsletterStatus] = useState<
         "idle" | "loading" | "success" | "error"
     >("idle");
@@ -354,35 +355,46 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
 
     const handleNewsletterSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newsletterEmail.trim()) return;
+        const cleaned = newsletterPhone.trim().replace(/[\s-]/g, "");
+        if (!/^(?:\+?880|0)1[3-9]\d{8}$/.test(cleaned)) {
+            setNewsletterError("সঠিক ১১ ডিজিটের WhatsApp নম্বর দিন (যেমন: 017XXXXXXXX)");
+            setNewsletterStatus("error");
+            return;
+        }
 
+        const normalizedPhone = cleaned.startsWith("+880")
+            ? cleaned.slice(1)
+            : cleaned.startsWith("880")
+                ? cleaned
+                : `88${cleaned}`;
+
+        setNewsletterError("");
         setNewsletterStatus("loading");
         try {
             const res = await fetch("/api/newsletter", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    email: newsletterEmail.trim(),
-                    source: "arabian-jubba-landing",
-                    subscribedAt: new Date().toLocaleString("en-US", {
-                        timeZone: "Asia/Dhaka",
-                    }),
+                    phone: normalizedPhone,
+                    source: "arabian-jubba-collection-01",
                 }),
             });
 
             if (res.ok) {
                 setNewsletterStatus("success");
                 const { externalId } = getMetaBrowserContext();
-                syncMetaAdvancedMatching({ email: newsletterEmail, externalId });
-                setNewsletterEmail("");
+                syncMetaAdvancedMatching({ phone: normalizedPhone, externalId });
+                setNewsletterPhone("");
                 const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
                 if (fbq) {
                     fbq("track", "Subscribe", { value: 0, currency: "BDT" });
                 }
             } else {
+                setNewsletterError("সাবস্ক্রাইব করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
                 setNewsletterStatus("error");
             }
         } catch {
+            setNewsletterError("সাবস্ক্রাইব করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
             setNewsletterStatus("error");
         }
     };
@@ -1250,40 +1262,53 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                 )}
             </main>
 
-            {/* Newsletter Subscription Section */}
+            {/* WhatsApp Updates Subscription Section */}
             <section className="border-t border-[#ededed] bg-[#FAF8F5] px-4 py-8 text-center">
                 <div className="mx-auto max-w-md">
-                    <h4 className="text-sm font-bold uppercase tracking-wider text-[#121212]">
-                        নতুন অফার ও কালেকশনের আপডেট পান
+                    <h4 className="text-sm font-bold tracking-wide text-[#121212]">
+                        নতুন কালেকশন ও অফারের আপডেট পান WhatsApp-এ
                     </h4>
-                    <p className="mt-1 text-[11px] text-[#666666]">
-                        আমাদের এক্সক্লুসিভ ডিসকাউন্ট ও নতুন জুব্বা লঞ্চের নোটিফিকেশন পেতে ইমেইল সাবস্ক্রাইব করুন
+                    <p className="mt-1 text-xs text-[#666666]">
+                        আমাদের এক্সক্লুসিভ ডিসকাউন্ট ও নতুন জুব্বা লঞ্চের নোটিফিকেশন পেতে আপনার WhatsApp নম্বর দিন
                     </p>
                     <form onSubmit={handleNewsletterSubmit} className="mt-3.5 flex gap-2">
                         <input
-                            type="email"
+                            type="tel"
                             required
-                            value={newsletterEmail}
-                            onChange={(e) => setNewsletterEmail(e.target.value)}
-                            placeholder="আপনার ইমেইল অ্যাড্রেস লিখুন"
-                            className="h-9 flex-1 rounded border border-[#dedede] bg-white px-3 text-xs text-[#121212] outline-none focus:border-gold"
+                            value={newsletterPhone}
+                            onChange={(e) => {
+                                setNewsletterPhone(e.target.value);
+                                if (newsletterError) setNewsletterError("");
+                            }}
+                            placeholder="01XXXXXXXXX"
+                            className="h-10 flex-1 rounded border border-[#dedede] bg-white px-3 text-sm text-[#121212] outline-none focus:border-gold"
                         />
                         <button
                             type="submit"
                             disabled={newsletterStatus === "loading"}
-                            className="h-9 cursor-pointer rounded border border-gold bg-gold px-4 text-xs font-bold uppercase tracking-wider text-[#121212] transition-all hover:bg-gold-hover hover:text-white disabled:opacity-50"
+                            className="h-10 cursor-pointer rounded border border-gold bg-gold px-4 text-xs font-bold tracking-wider text-[#121212] transition-all hover:bg-gold-hover hover:text-white disabled:opacity-50"
                         >
                             {newsletterStatus === "loading" ? "..." : "যুক্ত হোন"}
                         </button>
                     </form>
                     {newsletterStatus === "success" && (
-                        <p className="mt-2 text-xs font-semibold text-gold">
-                            ✓ ধন্যবাদ! আপনার ইমেইল সফলভাবে যুক্ত হয়েছে।
-                        </p>
+                        <div className="mt-3 rounded-lg border border-gold/40 bg-white p-3 text-center">
+                            <p className="text-xs font-semibold text-[#121212]">
+                                ✓ ধন্যবাদ! আপডেট পেতে নিচের বাটনে ক্লিক করে WhatsApp-এ একটি &ldquo;Hi&rdquo; পাঠান:
+                            </p>
+                            <a
+                                href="https://wa.me/8801869493334?text=Hi%20Nusrat"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-2 inline-flex items-center justify-center gap-1.5 rounded border border-gold bg-gold px-4 py-2 text-xs font-bold text-[#121212] transition-colors hover:bg-gold-hover hover:text-white"
+                            >
+                                WhatsApp-এ &ldquo;Hi&rdquo; পাঠান →
+                            </a>
+                        </div>
                     )}
                     {newsletterStatus === "error" && (
                         <p className="mt-2 text-xs text-red-500">
-                            সাবস্ক্রাইব করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।
+                            {newsletterError || "সাবস্ক্রাইব করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।"}
                         </p>
                     )}
                 </div>

@@ -2,7 +2,70 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
     try {
-        const { email } = await req.json();
+        const body = await req.json();
+        const rawPhone = typeof body.phone === "string" ? body.phone.trim().replace(/[\s-]/g, "") : "";
+        const email = typeof body.email === "string" ? body.email.trim() : "";
+        const customSource = typeof body.source === "string" ? body.source.trim() : "";
+
+        const timestamp = new Date().toLocaleString("en-US", {
+            timeZone: "Asia/Dhaka",
+            dateStyle: "medium",
+            timeStyle: "short",
+        });
+
+        const webhookUrl = process.env.NEWSLETTER_WEBHOOK_URL;
+        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+        const chatId = process.env.TELEGRAM_CHAT_ID;
+
+        if (rawPhone) {
+            if (!/^(?:\+?880|0)1[3-9]\d{8}$/.test(rawPhone)) {
+                return NextResponse.json(
+                    { success: false, error: "A valid Bangladeshi mobile number is required." },
+                    { status: 400 }
+                );
+            }
+
+            const normalizedPhone = rawPhone.startsWith("+880")
+                ? rawPhone.slice(1)
+                : rawPhone.startsWith("880")
+                    ? rawPhone
+                    : `88${rawPhone}`;
+            const sourceLabel = customSource || "arabian-jubba-collection-01";
+
+            if (webhookUrl) {
+                await fetch(webhookUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        phone: normalizedPhone,
+                        source: sourceLabel,
+                        subscribedAt: timestamp,
+                    }),
+                }).catch((err) => console.error("Webhook forwarding error:", err));
+            }
+
+            if (botToken && chatId) {
+                const message = `
+📱 <b>NEW WHATSAPP SUBSCRIBER</b>
+━━━━━━━━━━━━━━━━━━
+📞 <b>WhatsApp:</b> <code>${normalizedPhone}</code>
+🕒 <b>Time:</b> ${timestamp}
+🏷️ <b>Source:</b> ${sourceLabel}
+      `.trim();
+
+                await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: message,
+                        parse_mode: "HTML",
+                    }),
+                }).catch((err) => console.error("Telegram alert error:", err));
+            }
+
+            return NextResponse.json({ success: true });
+        }
 
         if (!email || !email.includes("@")) {
             return NextResponse.json(
@@ -11,14 +74,7 @@ export async function POST(req: Request) {
             );
         }
 
-        const timestamp = new Date().toLocaleString("en-US", {
-            timeZone: "Asia/Dhaka",
-            dateStyle: "medium",
-            timeStyle: "short",
-        });
-
         // 1. Forward to external webhook (n8n / Google Sheet) if configured in .env.local
-        const webhookUrl = process.env.NEWSLETTER_WEBHOOK_URL;
         if (webhookUrl) {
             await fetch(webhookUrl, {
                 method: "POST",
@@ -32,8 +88,6 @@ export async function POST(req: Request) {
         }
 
         // 2. Alert to your existing Telegram bot
-        const botToken = process.env.TELEGRAM_BOT_TOKEN;
-        const chatId = process.env.TELEGRAM_CHAT_ID;
         if (botToken && chatId) {
             const message = `
 📩 <b>NEW NEWSLETTER SUBSCRIBER</b>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import type { TelegramMetaRefPayload } from "@/lib/telegramOrder";
+import { updateReviewModerationStatus } from "@/lib/supabaseAdmin";
 
 function sha256(value: string): string {
     return crypto
@@ -249,6 +250,46 @@ export async function POST(req: Request) {
                     messageId,
                     `${cleanText}\n\n❌ REJECTED (NOT SENT TO META)`
                 );
+            }
+        } else if (
+            (action === "approve_review" ||
+                action === "approve_review_verified" ||
+                action === "reject_review") &&
+            orderId
+        ) {
+            const isReject = action === "reject_review";
+            const isVerified = action === "approve_review_verified";
+            const ok = await updateReviewModerationStatus(orderId, {
+                status: isReject ? "rejected" : "approved",
+                ...(isVerified ? { is_verified: true } : {}),
+            });
+
+            if (!ok) {
+                if (callbackQueryId) {
+                    await answerCallback(
+                        botToken,
+                        callbackQueryId,
+                        "Failed to update review status in Supabase.",
+                        true
+                    );
+                }
+            } else {
+                const statusLabel = isReject
+                    ? "❌ REVIEW REJECTED"
+                    : isVerified
+                        ? "✅ REVIEW APPROVED & VERIFIED"
+                        : "✅ REVIEW APPROVED";
+                if (callbackQueryId) {
+                    await answerCallback(botToken, callbackQueryId, statusLabel);
+                }
+                if (chatId && messageId) {
+                    await editTelegramMessage(
+                        botToken,
+                        chatId,
+                        messageId,
+                        `${cleanText}\n\n${statusLabel}`
+                    );
+                }
             }
         } else if (callbackQueryId) {
             await answerCallback(botToken, callbackQueryId);
