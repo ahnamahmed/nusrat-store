@@ -32,6 +32,7 @@ export interface SendTelegramOrderParams {
 
 export interface TelegramMetaRefPayload {
     fn?: string;
+    ln?: string;
     ct?: string;
     ip?: string;
     ua?: string;
@@ -109,7 +110,10 @@ export async function sendTelegramOrderNotification(
         ? `\n🔗 <b>URL:</b> ${escapeHtml(cleanUrl)}${isMetaAd ? " (Meta Ad)" : ""}`
         : "";
 
-    const firstName = params.customerName.trim().split(/\s+/)[0] || undefined;
+    const nameParts = params.customerName.trim().split(/\s+/).filter(Boolean);
+    const firstName = nameParts[0] || undefined;
+    const lastName =
+        nameParts.length > 1 ? nameParts[nameParts.length - 1] : undefined;
     const city =
         params.area?.toLowerCase().includes("inside")
             ? "dhaka"
@@ -117,6 +121,7 @@ export async function sendTelegramOrderNotification(
 
     const encodedMeta = encodeMetaRef({
         fn: firstName,
+        ln: lastName,
         ct: city,
         ip: params.clientIp,
         ua: params.clientUserAgent ? params.clientUserAgent.slice(0, 200) : undefined,

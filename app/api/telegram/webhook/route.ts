@@ -155,6 +155,9 @@ export async function POST(req: Request) {
             if (meta.fn) {
                 userData.fn = [sha256(meta.fn)];
             }
+            if (meta.ln) {
+                userData.ln = [sha256(meta.ln)];
+            }
             if (meta.ct) {
                 userData.ct = [sha256(meta.ct)];
             }

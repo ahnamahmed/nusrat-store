@@ -2,22 +2,24 @@
 import crypto from "crypto";
 
 interface CapiEventPayload {
-    eventName: "Purchase" | "InitiateCheckout";
+    eventName: "Purchase" | "InitiateCheckout" | "Lead";
     eventId: string;
     sourceUrl: string;
     clientIp?: string;
     clientUserAgent?: string;
     fbp?: string;
     fbc?: string;
+    externalId?: string;
     customer: {
         phone?: string;
         name?: string;
+        email?: string;
         city?: string;
         country?: string;
     };
     customData: {
-        currency: string;
-        value: number;
+        currency?: string;
+        value?: number;
         content_ids?: string[];
         content_name?: string;
         content_type?: string;
@@ -37,7 +39,7 @@ export async function sendMetaCapiEvent(payload: CapiEventPayload) {
         return { success: false, error: "Missing API credentials" };
     }
 
-    const userData: Record<string, any> = {};
+    const userData: Record<string, string | string[]> = {};
 
     // 1. Phone Normalization (Bangladeshi 8801XXXXXXXXX)
     let rawPhone = payload.customer.phone?.replace(/[^0-9]/g, "") || "";
@@ -53,10 +55,18 @@ export async function sendMetaCapiEvent(payload: CapiEventPayload) {
         userData.ph = [hashValue(rawPhone)];
     }
 
-    // 2. First Name, City (district), and Country Hashing
-    const firstName = payload.customer.name?.trim().split(/\s+/)[0];
-    if (firstName && firstName.length > 0) {
-        userData.fn = [hashValue(firstName)];
+    // 2. First Name, Last Name, Email, City (district), and Country Hashing
+    const nameParts = payload.customer.name?.trim().split(/\s+/).filter(Boolean) || [];
+    if (nameParts[0]) {
+        userData.fn = [hashValue(nameParts[0])];
+    }
+    if (nameParts.length > 1) {
+        userData.ln = [hashValue(nameParts[nameParts.length - 1])];
+    }
+
+    const email = payload.customer.email?.trim();
+    if (email && email.includes("@")) {
+        userData.em = [hashValue(email)];
     }
 
     const city = payload.customer.city?.trim();
@@ -66,6 +76,10 @@ export async function sendMetaCapiEvent(payload: CapiEventPayload) {
 
     const country = payload.customer.country?.trim() || "bd";
     userData.country = [hashValue(country)];
+
+    if (payload.externalId && payload.externalId.trim().length > 0) {
+        userData.external_id = [hashValue(payload.externalId)];
+    }
 
     // 3. Client Context (Raw, unhashed per Meta specs)
     if (payload.clientIp) {
@@ -83,7 +97,7 @@ export async function sendMetaCapiEvent(payload: CapiEventPayload) {
 
     const testCode = process.env.META_TEST_EVENT_CODE;
 
-    const body: Record<string, any> = {
+    const body: Record<string, unknown> = {
         data: [
             {
                 event_name: payload.eventName,

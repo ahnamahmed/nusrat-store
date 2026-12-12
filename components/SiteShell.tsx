@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { MobileBottomBar } from "@/components/MobileBottomBar";
+import { MetaPixelScript } from "@/components/MetaPixelScript";
 
 const EXCLUDED_PREFIXES = [
     "/embroidery-collection",
@@ -28,6 +29,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
     return (
         <>
+            <MetaPixelScript />
             <Navbar />
             <CartDrawer />
             <div className="pb-28 md:pb-0">

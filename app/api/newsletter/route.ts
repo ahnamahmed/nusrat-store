@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendMetaCapiEvent } from "@/lib/metaCapi";
 
 export async function POST(req: Request) {
     try {
@@ -64,7 +65,40 @@ export async function POST(req: Request) {
                 }).catch((err) => console.error("Telegram alert error:", err));
             }
 
-            return NextResponse.json({ success: true });
+            const eventId =
+                typeof body.eventId === "string" && body.eventId.trim()
+                    ? body.eventId.trim()
+                    : `lead_${Date.now()}`;
+            const clientIp =
+                req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+                req.headers.get("x-real-ip") ||
+                undefined;
+            const clientUserAgent = req.headers.get("user-agent") || undefined;
+            const sourceUrl =
+                (typeof body.sourceUrl === "string" && body.sourceUrl.trim()) ||
+                req.headers.get("referer") ||
+                "https://www.nusratpunjabi.com/arabian-jubba-collection-01";
+
+            await sendMetaCapiEvent({
+                eventName: "Lead",
+                eventId,
+                sourceUrl,
+                clientIp,
+                clientUserAgent,
+                fbp: typeof body.fbp === "string" ? body.fbp : undefined,
+                fbc: typeof body.fbc === "string" ? body.fbc : undefined,
+                externalId:
+                    typeof body.external_id === "string" ? body.external_id : undefined,
+                customer: {
+                    phone: normalizedPhone,
+                    country: "bd",
+                },
+                customData: {
+                    content_name: "WhatsApp Collection Alert",
+                },
+            }).catch((err) => console.error("Meta CAPI Lead error:", err));
+
+            return NextResponse.json({ success: true, eventId });
         }
 
         if (!email || !email.includes("@")) {
@@ -108,7 +142,40 @@ export async function POST(req: Request) {
             }).catch((err) => console.error("Telegram alert error:", err));
         }
 
-        return NextResponse.json({ success: true });
+        const emailEventId =
+            typeof body.eventId === "string" && body.eventId.trim()
+                ? body.eventId.trim()
+                : `lead_${Date.now()}`;
+        const clientIp =
+            req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+            req.headers.get("x-real-ip") ||
+            undefined;
+        const clientUserAgent = req.headers.get("user-agent") || undefined;
+        const sourceUrl =
+            (typeof body.sourceUrl === "string" && body.sourceUrl.trim()) ||
+            req.headers.get("referer") ||
+            "https://www.nusratpunjabi.com";
+
+        await sendMetaCapiEvent({
+            eventName: "Lead",
+            eventId: emailEventId,
+            sourceUrl,
+            clientIp,
+            clientUserAgent,
+            fbp: typeof body.fbp === "string" ? body.fbp : undefined,
+            fbc: typeof body.fbc === "string" ? body.fbc : undefined,
+            externalId:
+                typeof body.external_id === "string" ? body.external_id : undefined,
+            customer: {
+                email,
+                country: "bd",
+            },
+            customData: {
+                content_name: "Email Collection Alert",
+            },
+        }).catch((err) => console.error("Meta CAPI Lead error:", err));
+
+        return NextResponse.json({ success: true, eventId: emailEventId });
     } catch (error) {
         console.error("Newsletter error:", error);
         return NextResponse.json(

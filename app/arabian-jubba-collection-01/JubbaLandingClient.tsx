@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
+import { MetaPixelScript } from "@/components/MetaPixelScript";
 import { ShopProduct } from "@/data/shopProducts";
 import { getMetaBrowserContext, syncMetaAdvancedMatching } from "@/lib/metaPixel";
 import { getSizeHelperText } from "@/lib/sizeHelper";
@@ -102,6 +102,39 @@ function getColorLabel(name: string): string {
         .replace(/^[\s\-–]+/, "")
         .trim();
     return cleaned || name;
+}
+
+function getJubbaTierBadge(
+    name: string,
+    slug: string
+): { label: string; className: string } | null {
+    const haystack = `${name} ${slug}`.toLowerCase();
+    if (haystack.includes("ash grey") || haystack.includes("sand beige")) {
+        return {
+            label: "BEST SELLER",
+            className:
+                "bg-gold text-[#121212] border border-gold-dark/20 shadow-sm",
+        };
+    }
+    if (
+        haystack.includes("charcoal black") ||
+        haystack.includes("pure white") ||
+        haystack.includes("cream")
+    ) {
+        return {
+            label: "POPULAR",
+            className:
+                "bg-[#121212]/90 text-gold border border-gold/50",
+        };
+    }
+    if (haystack.includes("deep teal") || haystack.includes("sand stone") || haystack.includes("navy blue") || haystack.includes("brown")) {
+        return {
+            label: "SIGNATURE",
+            className:
+                "bg-[#121212]/75 text-white/95 border border-white/15",
+        };
+    }
+    return null;
 }
 
 function getProductSizes(product?: ShopProduct): string[] {
@@ -371,23 +404,38 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         setNewsletterError("");
         setNewsletterStatus("loading");
         try {
+            const eventId =
+                typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+                    ? `lead_${crypto.randomUUID()}`
+                    : `lead_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            const { fbp, fbc, externalId, sourceUrl } = getMetaBrowserContext();
+
             const res = await fetch("/api/newsletter", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     phone: normalizedPhone,
                     source: "arabian-jubba-collection-01",
+                    eventId,
+                    fbp,
+                    fbc,
+                    external_id: externalId,
+                    sourceUrl,
                 }),
             });
 
             if (res.ok) {
                 setNewsletterStatus("success");
-                const { externalId } = getMetaBrowserContext();
                 syncMetaAdvancedMatching({ phone: normalizedPhone, externalId });
                 setNewsletterPhone("");
                 const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
                 if (fbq) {
-                    fbq("track", "Subscribe", { value: 0, currency: "BDT" });
+                    fbq(
+                        "track",
+                        "Lead",
+                        { content_name: "WhatsApp Collection Alert" },
+                        { eventID: eventId }
+                    );
                 }
             } else {
                 setNewsletterError("সাবস্ক্রাইব করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
@@ -511,46 +559,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
 
     return (
         <div className="min-h-screen bg-[#FCFAF6] font-bengali text-[#121212] selection:bg-gold selection:text-black">
-            {process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID && (
-                <>
-                    <Script id="meta-pixel-init" strategy="afterInteractive">
-                        {`
-              !function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-              var extId;
-              try {
-                extId = window.localStorage.getItem('nusrat_external_id');
-                if (!extId) {
-                  extId = (window.crypto && window.crypto.randomUUID)
-                    ? window.crypto.randomUUID()
-                    : ('nus_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
-                  window.localStorage.setItem('nusrat_external_id', extId);
-                }
-              } catch (e) {}
-              var initData = { country: 'bd' };
-              if (extId) initData.external_id = extId;
-              fbq('init', '${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}', initData);
-              fbq('track', 'PageView');
-            `}
-                    </Script>
-                    <noscript>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            height="1"
-                            width="1"
-                            style={{ display: "none" }}
-                            src={`https://www.facebook.com/tr?id=${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}&ev=PageView&noscript=1`}
-                            alt=""
-                        />
-                    </noscript>
-                </>
-            )}
+            <MetaPixelScript />
 
             <div className="sticky top-0 z-50 w-full">
                 <AnnouncementBar />
@@ -703,50 +712,57 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                             </p>
 
                             <div className="mt-5 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-                                {products.map((prod, idx) => (
-                                    <div
-                                        key={prod.slug}
-                                        className="flex flex-col overflow-hidden rounded-lg border border-[#ededed] bg-white shadow-2xs transition-all hover:border-gold"
-                                    >
-                                        <div className="relative aspect-[4/5] w-full bg-[#f7f7f7]">
-                                            <span className="absolute top-2.5 right-2.5 z-10 rounded bg-[#121212] px-2 py-0.5 text-[9px] font-bold uppercase text-white">
-                                                Color {String(idx + 1).padStart(2, "0")}
-                                            </span>
-                                            <Image
-                                                src={prod.frontImage}
-                                                alt={prod.name}
-                                                fill
-                                                sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
-                                                quality={90}
-                                                className="object-cover object-top"
-                                            />
-                                        </div>
-                                        <div className="flex flex-1 flex-col justify-between p-3.5">
-                                            <div>
-                                                <h3 className="text-xs font-bold text-[#121212]">
-                                                    {prod.name}
-                                                </h3>
-                                                <div className="mt-1 flex items-baseline gap-2">
-                                                    <span className="text-base font-bold text-gold">
-                                                        ৳{prod.price.toLocaleString()}
+                                {products.map((prod) => {
+                                    const badge = getJubbaTierBadge(prod.name, prod.slug);
+                                    return (
+                                        <div
+                                            key={prod.slug}
+                                            className="flex flex-col overflow-hidden rounded-lg border border-[#ededed] bg-white shadow-2xs transition-all hover:border-gold"
+                                        >
+                                            <div className="relative aspect-[4/5] w-full bg-[#f7f7f7]">
+                                                {badge && (
+                                                    <span
+                                                        className={`absolute top-2.5 right-2.5 z-10 rounded px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badge.className}`}
+                                                    >
+                                                        {badge.label}
                                                     </span>
-                                                    {prod.originalPrice && (
-                                                        <span className="text-[11px] text-[#8f8f8f] line-through">
-                                                            ৳{prod.originalPrice.toLocaleString()}
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                )}
+                                                <Image
+                                                    src={prod.frontImage}
+                                                    alt={prod.name}
+                                                    fill
+                                                    sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
+                                                    quality={90}
+                                                    className="object-cover object-top"
+                                                />
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleSelectFromCard(prod)}
-                                                className="mt-3 w-full cursor-pointer rounded border border-gold bg-gold py-2 text-[11px] font-bold uppercase tracking-wider text-[#121212] hover:bg-gold-hover hover:text-white"
-                                            >
-                                                Select / Order This Color
-                                            </button>
+                                            <div className="flex flex-1 flex-col justify-between p-4">
+                                                <div>
+                                                    <h3 className="text-sm font-bold leading-snug text-[#121212]">
+                                                        {prod.name}
+                                                    </h3>
+                                                    <div className="mt-1.5 flex items-baseline gap-2">
+                                                        <span className="text-lg font-extrabold text-gold">
+                                                            ৳{prod.price.toLocaleString()}
+                                                        </span>
+                                                        {prod.originalPrice && (
+                                                            <span className="text-xs font-medium text-[#8f8f8f] line-through">
+                                                                ৳{prod.originalPrice.toLocaleString()}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSelectFromCard(prod)}
+                                                    className="mt-3.5 w-full cursor-pointer rounded border border-gold bg-gold py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#121212] shadow-sm transition-all hover:bg-gold-hover hover:text-white"
+                                                >
+                                                    Select / Order This Color
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </section>
 

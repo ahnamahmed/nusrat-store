@@ -225,15 +225,15 @@ export async function getProductPageReviews(
 }
 
 const JUBBA_DISPLAY_ORDER = [
+  "ash grey",
+  "sand beige",
   "charcoal black",
   "pure white",
-  "sand stone",
-  "cream",
   "navy blue",
-  "sand beige",
+  "cream",
   "deep teal",
+  "sand stone",
   "brown",
-  "ash grey",
 ]
 
 function getJubbaSortRank(name: string, slug: string): number {

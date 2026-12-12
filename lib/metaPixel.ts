@@ -7,6 +7,36 @@ export interface MetaBrowserContext {
 }
 
 const EXTERNAL_ID_KEY = "nusrat_external_id";
+const META_USER_KEY = "nusrat_meta_user";
+
+export interface PersistedMetaUserData {
+    ph?: string;
+    fn?: string;
+    ln?: string;
+    em?: string;
+    ct?: string;
+}
+
+function readPersistedMetaUser(): PersistedMetaUserData {
+    if (typeof window === "undefined") return {};
+    try {
+        const raw = window.localStorage.getItem(META_USER_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw) as PersistedMetaUserData;
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+function writePersistedMetaUser(data: PersistedMetaUserData): void {
+    if (typeof window === "undefined") return;
+    try {
+        window.localStorage.setItem(META_USER_KEY, JSON.stringify(data));
+    } catch {
+        // Ignore storage quota/private mode errors
+    }
+}
 
 function getCookieValue(name: string): string | undefined {
     if (typeof document === "undefined") return undefined;
@@ -69,16 +99,14 @@ export function syncMetaAdvancedMatching(params: {
     externalId?: string;
 }) {
     if (typeof window === "undefined") return;
-    const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
-    const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-    if (!fbq || !pixelId) return;
 
-    const userData: Record<string, string> = { country: "bd" };
+    const persisted = readPersistedMetaUser();
+    const nextUser: PersistedMetaUserData = { ...persisted };
 
     if (params.phone) {
         const digits = params.phone.replace(/\D/g, "");
         if (digits.length >= 10) {
-            userData.ph = digits.startsWith("880")
+            nextUser.ph = digits.startsWith("880")
                 ? digits
                 : digits.startsWith("0")
                     ? "88" + digits
@@ -87,22 +115,37 @@ export function syncMetaAdvancedMatching(params: {
     }
 
     if (params.name) {
-        const firstName = params.name.trim().split(/\s+/)[0];
-        if (firstName) userData.fn = firstName.toLowerCase();
+        const parts = params.name.trim().split(/\s+/).filter(Boolean);
+        if (parts[0]) nextUser.fn = parts[0].toLowerCase();
+        if (parts.length > 1) nextUser.ln = parts[parts.length - 1].toLowerCase();
     }
 
     if (params.email && params.email.includes("@")) {
-        userData.em = params.email.trim().toLowerCase();
+        nextUser.em = params.email.trim().toLowerCase();
     }
 
     if (params.city) {
-        userData.ct = params.city.trim().toLowerCase();
+        nextUser.ct = params.city.trim().toLowerCase();
     } else if (params.isInsideDhaka) {
-        userData.ct = "dhaka";
+        nextUser.ct = "dhaka";
     }
 
-    if (params.externalId) {
-        userData.external_id = params.externalId;
+    writePersistedMetaUser(nextUser);
+
+    const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
+    const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+    if (!fbq || !pixelId) return;
+
+    const userData: Record<string, string> = { country: "bd" };
+    if (nextUser.ph) userData.ph = nextUser.ph;
+    if (nextUser.fn) userData.fn = nextUser.fn;
+    if (nextUser.ln) userData.ln = nextUser.ln;
+    if (nextUser.em) userData.em = nextUser.em;
+    if (nextUser.ct) userData.ct = nextUser.ct;
+
+    const resolvedExternalId = params.externalId || getOrCreateExternalId();
+    if (resolvedExternalId) {
+        userData.external_id = resolvedExternalId;
     }
 
     fbq("init", pixelId, userData);
