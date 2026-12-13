@@ -13,10 +13,10 @@ const JUBBA_LENGTH_BN: Record<string, string> = {
 };
 
 const JUBBA_CHEST_BY_FIT: Record<string, string> = {
-    S: "৪১\" (Slim)",
-    M: "৪৩\" (Regular)",
-    L: "৪৫\" (Loose)",
-    XL: "৪৭\" (Extra Loose)",
+    S: "৪২\" (Slim)",
+    M: "৪৪\" (Regular)",
+    L: "৪৬\" (Loose)",
+    XL: "৪৮\" (Extra Loose)",
 };
 
 const PANJABI_HEIGHT_BY_SIZE: Record<number, string> = {
@@ -39,7 +39,7 @@ export function getSizeHelperText(size: string | number): string | null {
         const length = jubbaMatch[1];
         const fit = jubbaMatch[2]?.toUpperCase();
         const height = JUBBA_HEIGHT_BY_LENGTH[length] || "";
-        const chest = fit ? JUBBA_CHEST_BY_FIT[fit] : "৪১\"–৪৫\" (আমিরাতি ফিট)";
+        const chest = fit ? JUBBA_CHEST_BY_FIT[fit] : "৪২\"–৪৬\" (আমিরাতি ফিট)";
         const lengthBn = JUBBA_LENGTH_BN[length] || length;
         return `সাইজ ${label}: উচ্চতা ${height} | বুক ${chest} | লম্বা ${lengthBn}`;
     }

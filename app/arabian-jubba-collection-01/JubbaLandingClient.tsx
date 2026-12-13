@@ -57,15 +57,15 @@ const DEFAULT_JUBBA_SIZES = [
 const FREE_DELIVERY_THRESHOLD = 3999;
 
 const JUBBA_SIZE_GUIDE_ROWS = [
-    { size: "52 - S", height: `৫'২" – ৫'৪"`, length: `৫২"`, chest: `৪১"`, sleeve: `২৩.৫"`, fit: "Slim" },
-    { size: "52 - M", height: `৫'২" – ৫'৪"`, length: `৫২"`, chest: `৪৩"`, sleeve: `২৩.৫"`, fit: "Regular" },
-    { size: "52 - L", height: `৫'২" – ৫'৪"`, length: `৫২"`, chest: `৪৫"`, sleeve: `২৩.৫"`, fit: "Loose", tierEnd: true },
-    { size: "54 - S", height: `৫'৫" – ৫'৭"`, length: `৫৪"`, chest: `৪১"`, sleeve: `২৫"`, fit: "Slim" },
-    { size: "54 - M", height: `৫'৫" – ৫'৭"`, length: `৫৪"`, chest: `৪৩"`, sleeve: `২৫"`, fit: "Regular" },
-    { size: "54 - L", height: `৫'৫" – ৫'৭"`, length: `৫৪"`, chest: `৪৫"`, sleeve: `২৫"`, fit: "Loose", tierEnd: true },
-    { size: "56 - S", height: `৫'৮" – ৫'১০"`, length: `৫৬"`, chest: `৪১"`, sleeve: `২৬"`, fit: "Slim" },
-    { size: "56 - M", height: `৫'৮" – ৫'১০"`, length: `৫৬"`, chest: `৪৩"`, sleeve: `২৬"`, fit: "Regular" },
-    { size: "56 - L", height: `৫'৮" – ৫'১০"`, length: `৫৬"`, chest: `৪৫"`, sleeve: `২৬"`, fit: "Loose" },
+    { size: "52 - S", height: `৫'২" – ৫'৪"`, length: `৫২"`, chest: `৪২"`, sleeve: `২৩.৫"`, fit: "Slim" },
+    { size: "52 - M", height: `৫'২" – ৫'৪"`, length: `৫২"`, chest: `৪৪"`, sleeve: `২৩.৫"`, fit: "Regular" },
+    { size: "52 - L", height: `৫'২" – ৫'৪"`, length: `৫২"`, chest: `৪৬"`, sleeve: `২৩.৫"`, fit: "Loose", tierEnd: true },
+    { size: "54 - S", height: `৫'৫" – ৫'৭"`, length: `৫৪"`, chest: `৪২"`, sleeve: `২৫"`, fit: "Slim" },
+    { size: "54 - M", height: `৫'৫" – ৫'৭"`, length: `৫৪"`, chest: `৪৪"`, sleeve: `২৫"`, fit: "Regular" },
+    { size: "54 - L", height: `৫'৫" – ৫'৭"`, length: `৫৪"`, chest: `৪৬"`, sleeve: `২৫"`, fit: "Loose", tierEnd: true },
+    { size: "56 - S", height: `৫'৮" – ৫'১০"`, length: `৫৬"`, chest: `৪২"`, sleeve: `২৬"`, fit: "Slim" },
+    { size: "56 - M", height: `৫'৮" – ৫'১০"`, length: `৫৬"`, chest: `৪৪"`, sleeve: `২৬"`, fit: "Regular" },
+    { size: "56 - L", height: `৫'৮" – ৫'১০"`, length: `৫৬"`, chest: `৪৬"`, sleeve: `২৬"`, fit: "Loose" },
 ];
 
 function normalizeSizeKey(size: string): string {
@@ -993,7 +993,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                             <label className="mb-2 block text-sm font-semibold text-[#121212]">
                                                                 সাইজ নির্বাচন করুন (উচ্চতা ও ফিট দেখে নিন):
                                                             </label>
-                                                            <div className="grid grid-cols-3 gap-2">
+                                                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
                                                                 {rowSizes.map((s) => {
                                                                     const isSizeActive = row.size === s;
                                                                     const displaySize = s.trim().replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, " ");
@@ -1001,8 +1001,8 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                                     const sizeInfo =
                                                                         JUBBA_SIZE_GUIDE_BY_SIZE.get(normalizedKey) ??
                                                                         JUBBA_SIZE_FALLBACK_MAP[normalizedKey];
-                                                                    const heightFitText = sizeInfo
-                                                                        ? `${sizeInfo.height.replace(/\s*–\s*/g, "–")} • ${sizeInfo.fit}`
+                                                                    const heightText = sizeInfo
+                                                                        ? sizeInfo.height.replace(/\s*–\s*/g, "–")
                                                                         : "";
                                                                     return (
                                                                         <button
@@ -1014,23 +1014,33 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                                                     s
                                                                                 )
                                                                             }
-                                                                            className={`flex min-h-[54px] cursor-pointer flex-col items-center justify-center rounded-lg border px-1 py-2 text-center transition-all ${isSizeActive
+                                                                            className={`flex h-full min-h-[64px] w-full cursor-pointer flex-col items-center justify-center rounded-lg border px-1.5 py-2 text-center transition-all sm:px-3 ${isSizeActive
                                                                                 ? "border-[#121212] bg-[#121212] text-white shadow-sm"
                                                                                 : "border-[#dedede] bg-[#FAF8F5] text-[#121212] hover:border-gold"
                                                                                 }`}
                                                                         >
-                                                                            <span className="text-sm font-bold leading-tight">
+                                                                            <span className="text-xs font-bold leading-tight sm:text-sm">
                                                                                 {displaySize}
                                                                             </span>
-                                                                            {heightFitText && (
-                                                                                <span
-                                                                                    className={`mt-0.5 whitespace-nowrap text-[10.5px] font-medium leading-tight sm:text-[11px] ${isSizeActive
-                                                                                        ? "text-gold"
-                                                                                        : "text-[#555555]"
-                                                                                        }`}
-                                                                                >
-                                                                                    {heightFitText}
-                                                                                </span>
+                                                                            {sizeInfo && (
+                                                                                <>
+                                                                                    <span
+                                                                                        className={`mt-1 whitespace-normal text-center text-[10px] font-medium leading-tight tracking-tight sm:text-xs ${isSizeActive
+                                                                                            ? "text-gold"
+                                                                                            : "text-[#555555]"
+                                                                                            }`}
+                                                                                    >
+                                                                                        {heightText}
+                                                                                    </span>
+                                                                                    <span
+                                                                                        className={`whitespace-normal text-center text-[10px] font-medium leading-tight tracking-tight sm:text-xs ${isSizeActive
+                                                                                            ? "text-white/85"
+                                                                                            : "text-[#666666]"
+                                                                                            }`}
+                                                                                    >
+                                                                                        {sizeInfo.fit}
+                                                                                    </span>
+                                                                                </>
                                                                             )}
                                                                         </button>
                                                                     );

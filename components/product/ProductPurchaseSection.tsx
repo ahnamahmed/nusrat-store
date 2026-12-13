@@ -232,15 +232,15 @@ export default function ProductPurchaseSection({
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-[#ededed] text-[#333333]">
-                                        <tr><td className="px-2 py-2 font-bold">52 - S</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪১&quot;</td></tr>
-                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">52 - M</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪৩&quot;</td></tr>
-                                        <tr><td className="px-2 py-2 font-bold">52 - L</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪৫&quot;</td></tr>
-                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">54 - S</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪১&quot;</td></tr>
-                                        <tr><td className="px-2 py-2 font-bold">54 - M</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪৩&quot;</td></tr>
-                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">54 - L</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪৫&quot;</td></tr>
-                                        <tr><td className="px-2 py-2 font-bold">56 - S</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪১&quot;</td></tr>
-                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">56 - M</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪৩&quot;</td></tr>
-                                        <tr><td className="px-2 py-2 font-bold">56 - L</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪৫&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">52 - S</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪২&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">52 - M</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪৪&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">52 - L</td><td className="px-2 py-2">৫&apos;২&quot;–৫&apos;৪&quot;</td><td className="px-2 py-2">৫২&quot;</td><td className="px-2 py-2">৪৬&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">54 - S</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪২&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">54 - M</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪৪&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">54 - L</td><td className="px-2 py-2">৫&apos;৫&quot;–৫&apos;৭&quot;</td><td className="px-2 py-2">৫৪&quot;</td><td className="px-2 py-2">৪৬&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">56 - S</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪২&quot;</td></tr>
+                                        <tr className="bg-[#FAF8F5]"><td className="px-2 py-2 font-bold">56 - M</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪৪&quot;</td></tr>
+                                        <tr><td className="px-2 py-2 font-bold">56 - L</td><td className="px-2 py-2">৫&apos;৮&quot;–৫&apos;১০&quot;</td><td className="px-2 py-2">৫৬&quot;</td><td className="px-2 py-2">৪৬&quot;</td></tr>
                                     </tbody>
                                 </table>
                             </div>
