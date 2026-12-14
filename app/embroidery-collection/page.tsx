@@ -21,7 +21,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-black",
         name: "Nusrat Embroidery Black",
         subtitle: "Design 01",
-        image: "/products/embroidery-black.jpg",
+        image: "/products/embroidery-black.webp",
         price: 1550,
         originalPrice: 1950,
     },
@@ -29,7 +29,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-burgundy",
         name: "Nusrat Embroidery Burgundy",
         subtitle: "Design 02",
-        image: "/products/embroidery-burgundy.jpg",
+        image: "/products/embroidery-burgundy.webp",
         price: 1550,
         originalPrice: 1950,
     },
@@ -37,7 +37,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-blue",
         name: "Nusrat Embroidery Blue",
         subtitle: "Design 03",
-        image: "/products/embroidery-blue.jpg",
+        image: "/products/embroidery-blue.webp",
         price: 1550,
         originalPrice: 1950,
     },
@@ -45,7 +45,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-coffee",
         name: "Nusrat Embroidery Coffee",
         subtitle: "Design 04",
-        image: "/products/embroidery-coffee.jpg",
+        image: "/products/embroidery-coffee.webp",
         price: 1550,
         originalPrice: 1950,
     },
@@ -275,7 +275,7 @@ export default function ExclusiveFunnelPage() {
                             <div className="relative mt-4 aspect-square w-full max-w-[280px] overflow-hidden rounded-xl border border-gold/30 bg-white p-2 shadow-md">
                                 <div className="relative h-full w-full overflow-hidden rounded-lg">
                                     <Image
-                                        src="/products/embroidery-collection-01.png"
+                                        src="/products/embroidery-collection-01.webp"
                                         alt="Nusrat Panjabi Showcase"
                                         fill
                                         priority

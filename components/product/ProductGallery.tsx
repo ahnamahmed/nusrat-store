@@ -3,6 +3,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { optimizeSanityUrl } from "@/lib/sanityImage";
 
 interface ProductGalleryProps {
     images: string[];
@@ -30,7 +31,7 @@ export default function ProductGallery({ images, productName }: ProductGalleryPr
                             }}
                         >
                             <Image
-                                src={img}
+                                src={optimizeSanityUrl(img, 1200)}
                                 alt={`${productName} view ${idx + 1}`}
                                 fill
                                 priority={idx === 0}
@@ -68,7 +69,7 @@ export default function ProductGallery({ images, productName }: ProductGalleryPr
                             }}
                         >
                             <Image
-                                src={img}
+                                src={optimizeSanityUrl(img, 160)}
                                 alt={`Thumbnail ${idx + 1}`}
                                 fill
                                 quality={90}

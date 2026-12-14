@@ -6,7 +6,7 @@ export function ParallaxBanner() {
             {/* Fixed Background Layer (Revealed through this section as you scroll) */}
             <div className="pointer-events-none fixed inset-0 -z-10">
                 <img
-                    src="/videos/hero-poster.jpg"
+                    src="/videos/hero-poster.webp"
                     alt="Embrace independence"
                     className="h-full w-full object-cover object-[42%_20%] md:object-center"
                 />

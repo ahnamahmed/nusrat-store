@@ -30,9 +30,9 @@ const DESIGNS: ProductDesign[] = [
         price: 1550,
         originalPrice: 1950,
         colors: [
-            { name: "White", hex: "#F8F8F8", image: "/products/embroidery-white-3.jpg" },
-            { name: "Blue", hex: "#8d99b1", image: "/products/embroidery-blue-3.jpg" },
-            { name: "Maroon", hex: "#550000", image: "/products/embroidery-maroon-3.jpg" },
+            { name: "White", hex: "#F8F8F8", image: "/products/embroidery-white-3.webp" },
+            { name: "Blue", hex: "#8d99b1", image: "/products/embroidery-blue-3.webp" },
+            { name: "Maroon", hex: "#550000", image: "/products/embroidery-maroon-3.webp" },
         ],
     },
     {
@@ -42,10 +42,10 @@ const DESIGNS: ProductDesign[] = [
         price: 1550,
         originalPrice: 1950,
         colors: [
-            { name: "Burgundy", hex: "#5a4661", image: "/products/embroidery-burgundy.jpg" },
-            { name: "blue", hex: "#002F5E", image: "/products/embroidery-blue.jpg" },
-            { name: "Coffee", hex: "#6F4E37", image: "/products/embroidery-coffee.jpg" },
-            { name: "Black", hex: "#121212", image: "/products/embroidery-black.jpg" },
+            { name: "Burgundy", hex: "#5a4661", image: "/products/embroidery-burgundy.webp" },
+            { name: "blue", hex: "#002F5E", image: "/products/embroidery-blue.webp" },
+            { name: "Coffee", hex: "#6F4E37", image: "/products/embroidery-coffee.webp" },
+            { name: "Black", hex: "#121212", image: "/products/embroidery-black.webp" },
         ],
     },
     {
@@ -55,9 +55,9 @@ const DESIGNS: ProductDesign[] = [
         price: 1950,
         originalPrice: 2450,
         colors: [
-            { name: "Black", hex: "#121212", image: "/products/embroidery-black-2.jpg" },
-            { name: "Blue", hex: "#002F5E", image: "/products/embroidery-blue-2.jpg" },
-            { name: "Maroon", hex: "#550000", image: "/products/embroidery-maroon-2.jpg" },
+            { name: "Black", hex: "#121212", image: "/products/embroidery-black-2.webp" },
+            { name: "Blue", hex: "#002F5E", image: "/products/embroidery-blue-2.webp" },
+            { name: "Maroon", hex: "#550000", image: "/products/embroidery-maroon-2.webp" },
         ],
     },
 ];

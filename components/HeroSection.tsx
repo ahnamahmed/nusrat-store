@@ -21,7 +21,7 @@ export function HeroSection() {
         <section className="sticky top-0 z-0 flex h-[90vh] min-[810px]:h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#121212]">
             {/* 1. Instant Optimized Poster Image (Loads First with Priority) */}
             <Image
-                src="/videos/hero-poster.jpg"
+                src="/videos/hero-poster.webp"
                 alt="Nusrat Panjabi — Fashion That Stands the Test of Time"
                 fill
                 priority

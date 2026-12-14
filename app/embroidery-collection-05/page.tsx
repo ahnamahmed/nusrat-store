@@ -26,7 +26,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-white",
         name: "Nusrat Embroidery White",
         subtitle: "Design 01",
-        image: "/products/embroidery-white-5.jpg",
+        image: "/products/embroidery-white-5.webp",
         price: 1750,
         originalPrice: 2150,
     },
@@ -34,7 +34,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-sage-green",
         name: "Nusrat Embroidery Sage Green",
         subtitle: "Design 02",
-        image: "/products/embroidery-sage-green-5.jpg",
+        image: "/products/embroidery-sage-green-5.webp",
         price: 1750,
         originalPrice: 2150,
     },
@@ -42,7 +42,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-dark-teal",
         name: "Nusrat Embroidery Dark Teal",
         subtitle: "Design 03",
-        image: "/products/embroidery-dark-teal-5.jpg",
+        image: "/products/embroidery-dark-teal-5.webp",
         price: 1750,
         originalPrice: 2150,
     },
@@ -50,7 +50,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-black",
         name: "Nusrat Embroidery Black",
         subtitle: "Design 04",
-        image: "/products/embroidery-black-5.jpg",
+        image: "/products/embroidery-black-5.webp",
         price: 1750,
         originalPrice: 2150,
     },
@@ -399,7 +399,7 @@ export default function ExclusiveFunnelPage() {
                             <div className="relative mt-4 aspect-square w-full max-w-[280px] overflow-hidden rounded-xl border border-gold/30 bg-white p-2 shadow-md">
                                 <div className="relative h-full w-full overflow-hidden rounded-lg">
                                     <Image
-                                        src="/products/embroidery-collection-5.jpg"
+                                        src="/products/embroidery-collection-5.webp"
                                         alt="Nusrat Panjabi Showcase"
                                         fill
                                         priority

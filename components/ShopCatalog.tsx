@@ -3,6 +3,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { optimizeSanityUrl } from "@/lib/sanityImage";
 import Image from "next/image";
 import { useParams, usePathname } from "next/navigation";
 import { SHOP_CATEGORIES, SHOP_PRODUCTS, ShopProduct } from "@/data/shopProducts";
@@ -158,7 +159,7 @@ function ProductCard({ product }: { product: ShopProduct }) {
             {/* Image Mask Container */}
             <div className="relative aspect-[0.85] w-full overflow-hidden bg-[#f5f5f5]">
                 <Image
-                    src={product.frontImage}
+                    src={optimizeSanityUrl(product.frontImage, 800)}
                     alt={product.name}
                     fill
                     sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
@@ -166,7 +167,7 @@ function ProductCard({ product }: { product: ShopProduct }) {
                 />
                 {hasSecondImage && (
                     <Image
-                        src={product.backImage}
+                        src={optimizeSanityUrl(product.backImage, 800)}
                         alt={`${product.name} alternate view`}
                         fill
                         sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"

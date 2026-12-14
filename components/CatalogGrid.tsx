@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { optimizeSanityUrl } from "@/lib/sanityImage";
 import Image from "next/image";
 
 export interface SanityProduct {
@@ -71,7 +72,7 @@ export function CatalogGrid({
                             <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#121212]/10 bg-[#f5f5f5]">
                                 {product.imageUrl ? (
                                     <Image
-                                        src={product.imageUrl}
+                                        src={optimizeSanityUrl(product.imageUrl, 800)}
                                         alt={product.name || "Nusrat Panjabi"}
                                         fill
                                         sizes="(max-width: 768px) 50vw, 33vw"

@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "framerusercontent.com" },
       { protocol: "https", hostname: "videos.pexels.com" },

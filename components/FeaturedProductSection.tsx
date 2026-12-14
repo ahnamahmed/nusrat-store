@@ -9,6 +9,7 @@ import { CornerBrackets } from "./CornerBrackets";
 import { ShopProduct } from "@/data/shopProducts";
 import { useCart } from "@/context/CartContext";
 import { fireAddToCart, fireInitiateCheckout } from "@/lib/metaPixel";
+import { optimizeSanityUrl } from "@/lib/sanityImage";
 import { getSizeHelperText } from "@/lib/sizeHelper";
 
 interface FeaturedProductSectionProps {
@@ -90,7 +91,7 @@ export function FeaturedProductSection({ product }: FeaturedProductSectionProps)
                 {galleryImages.map((src, idx) => (
                     <Image
                         key={src}
-                        src={src}
+                        src={optimizeSanityUrl(src, 1200)}
                         alt={`${product.name} view ${idx + 1}`}
                         fill
                         quality={95}
@@ -124,7 +125,7 @@ export function FeaturedProductSection({ product }: FeaturedProductSectionProps)
                                     <CornerBrackets active={isSelected} />
                                     <div className="relative h-full w-full overflow-hidden">
                                         <Image
-                                            src={src}
+                                            src={optimizeSanityUrl(src, 160)}
                                             alt={`${product.name} thumbnail ${idx + 1}`}
                                             fill
                                             quality={95}

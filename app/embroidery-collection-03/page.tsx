@@ -22,7 +22,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-black",
         name: "Nusrat Embroidery Black",
         subtitle: "Design 01",
-        image: "/products/embroidery-black-2.jpg",
+        image: "/products/embroidery-black-2.webp",
         price: 1950,
         originalPrice: 2450,
     },
@@ -30,7 +30,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-blue",
         name: "Nusrat Embroidery Blue",
         subtitle: "Design 02",
-        image: "/products/embroidery-blue-2.jpg",
+        image: "/products/embroidery-blue-2.webp",
         price: 1950,
         originalPrice: 2450,
     },
@@ -38,7 +38,7 @@ const PRODUCTS: ProductItem[] = [
         id: "nusrat-maroon",
         name: "Nusrat Embroidery Maroon",
         subtitle: "Design 03",
-        image: "/products/embroidery-maroon-2.jpg",
+        image: "/products/embroidery-maroon-2.webp",
         price: 1950,
         originalPrice: 2450,
     },
@@ -381,7 +381,7 @@ export default function ExclusiveFunnelPage() {
                             {/* Folded Panjabi Box - Square Format */}
                             <div className="relative mt-5 aspect-square w-full max-w-xs sm:max-w-md overflow-hidden rounded-xl border border-gold/40 shadow-md">
                                 <Image
-                                    src="/products/embroidery-collection-3.jpg"
+                                    src="/products/embroidery-collection-3.webp"
                                     alt="Nusrat Panjabi Showcase"
                                     fill
                                     priority

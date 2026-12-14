@@ -1,6 +1,7 @@
 import { createClient } from 'next-sanity'
 import { createImageUrlBuilder } from '@sanity/image-url'
 import { SHOP_PRODUCTS, ShopProduct } from '@/data/shopProducts'
+import { optimizeSanityUrl } from '@/lib/sanityImage'
 
 export const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'awvodzr6'
 export const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
@@ -21,8 +22,19 @@ const imageBuilder = createImageUrlBuilder({
   dataset,
 })
 
-export function urlFor(source: any) {
-  return imageBuilder.image(source).auto('format').quality(95)
+export function urlFor(source: Parameters<typeof imageBuilder.image>[0]) {
+  return imageBuilder.image(source).auto('format').quality(80)
+}
+
+function optimizeProductImages(product: ShopProduct): ShopProduct {
+  return {
+    ...product,
+    frontImage: optimizeSanityUrl(product.frontImage, 800, 80),
+    backImage: optimizeSanityUrl(product.backImage, 800, 80),
+    gallery: Array.isArray(product.gallery)
+      ? product.gallery.map((img) => optimizeSanityUrl(img, 1200, 80))
+      : [],
+  }
 }
 
 const PRODUCT_GROQ_FIELDS = `
@@ -58,7 +70,7 @@ export async function getShopProducts(): Promise<ShopProduct[]> {
     )
 
     if (sanityProducts && sanityProducts.length > 0) {
-      return sanityProducts
+      return sanityProducts.map(optimizeProductImages)
     }
   } catch (error) {
     console.warn("Could not fetch products from Sanity CMS, using static fallback:", error)
@@ -79,7 +91,7 @@ export async function getProductBySlug(slug: string): Promise<ShopProduct | null
     )
 
     if (product) {
-      return product
+      return optimizeProductImages(product)
     }
   } catch (error) {
     console.warn(`Could not fetch product for slug "${slug}" from Sanity CMS:`, error)
@@ -101,7 +113,7 @@ export async function getFeaturedJubbaProduct(): Promise<ShopProduct> {
     )
 
     if (featured) {
-      return featured
+      return optimizeProductImages(featured)
     }
 
     const sandProduct = await sanityClient.fetch<ShopProduct | null>(
@@ -113,7 +125,7 @@ export async function getFeaturedJubbaProduct(): Promise<ShopProduct> {
     )
 
     if (sandProduct) {
-      return sandProduct
+      return optimizeProductImages(sandProduct)
     }
 
     const fallbackSanityJubba = await sanityClient.fetch<ShopProduct | null>(
@@ -125,7 +137,7 @@ export async function getFeaturedJubbaProduct(): Promise<ShopProduct> {
     )
 
     if (fallbackSanityJubba) {
-      return fallbackSanityJubba
+      return optimizeProductImages(fallbackSanityJubba)
     }
   } catch (error) {
     console.warn("Could not fetch featured Jubba product from Sanity CMS:", error)
@@ -253,9 +265,11 @@ export async function getJubbaLandingProducts(): Promise<ShopProduct[]> {
     )
 
     if (products && products.length > 0) {
-      return [...products].sort(
-        (a, b) => getJubbaSortRank(a.name, a.slug) - getJubbaSortRank(b.name, b.slug)
-      )
+      return [...products]
+        .map(optimizeProductImages)
+        .sort(
+          (a, b) => getJubbaSortRank(a.name, a.slug) - getJubbaSortRank(b.name, b.slug)
+        )
     }
   } catch (error) {
     console.warn("Could not fetch Jubba landing products from Sanity CMS:", error)

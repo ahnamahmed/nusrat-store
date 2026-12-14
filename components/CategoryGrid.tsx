@@ -5,17 +5,17 @@ const CATEGORIES = [
     {
         title: "Thobe",
         href: "/shop/thobe",
-        image: "/products/thobe.jpg",
+        image: "/products/thobe.webp",
     },
     {
         title: "Embroidery Panjabi",
         href: "/shop/embroidery-panjabi",
-        image: "/products/embroidery-panjabi.jpg",
+        image: "/products/embroidery-panjabi.webp",
     },
     {
         title: "Printed Panjabi",
         href: "/shop/printed-panjabi",
-        image: "/products/signature-panjabi.jpg",
+        image: "/products/signature-panjabi.webp",
     },
 ];
 

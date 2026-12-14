@@ -99,7 +99,7 @@ export function Navbar() {
                 {/* Brand Logo */}
                 <Link href="/" className="flex items-center">
                     <Image
-                        src="/logo.png"
+                        src="/logo.webp"
                         alt="Nusrat Panjabi"
                         width={160}
                         height={40}

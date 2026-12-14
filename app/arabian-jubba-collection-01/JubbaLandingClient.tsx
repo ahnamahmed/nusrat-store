@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MetaPixelScript } from "@/components/MetaPixelScript";
+import { optimizeSanityUrl } from "@/lib/sanityImage";
 import { ShopProduct } from "@/data/shopProducts";
 import { getMetaBrowserContext, syncMetaAdvancedMatching } from "@/lib/metaPixel";
 import { getSizeHelperText } from "@/lib/sizeHelper";
@@ -156,7 +157,7 @@ function buildRowFromProduct(product: ShopProduct, rowId: string): OrderItemRow 
         productSlug: product.slug,
         title: product.name,
         price: product.price || 2350,
-        image: product.frontImage || "/products/jubba-black-front.jpg",
+        image: product.frontImage || "/products/jubba-black-front.webp",
         size: getDefaultSizeForProduct(product),
         qty: 1,
     };
@@ -555,7 +556,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
         }
     };
 
-    const heroImage = "/products/jubba-cover.jpg";
+    const heroImage = "/products/jubba-cover.webp";
 
     return (
         <div className="min-h-screen bg-[#FCFAF6] font-bengali text-[#121212] selection:bg-gold selection:text-black">
@@ -728,7 +729,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                     </span>
                                                 )}
                                                 <Image
-                                                    src={prod.frontImage}
+                                                    src={optimizeSanityUrl(prod.frontImage, 800)}
                                                     alt={prod.name}
                                                     fill
                                                     sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
@@ -924,7 +925,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                             <div className="flex items-center gap-3">
                                                                 <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded border border-[#ededed] bg-white">
                                                                     <Image
-                                                                        src={row.image}
+                                                                        src={optimizeSanityUrl(row.image, 160)}
                                                                         alt={row.title}
                                                                         fill
                                                                         sizes="44px"
@@ -975,7 +976,7 @@ export default function JubbaLandingClient({ initialProducts }: JubbaLandingClie
                                                                     >
                                                                         <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#ededed] bg-[#f5f5f5]">
                                                                             <Image
-                                                                                src={p.frontImage}
+                                                                                src={optimizeSanityUrl(p.frontImage, 160)}
                                                                                 alt={getColorLabel(p.name)}
                                                                                 fill
                                                                                 sizes="32px"

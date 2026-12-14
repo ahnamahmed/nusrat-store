@@ -10,8 +10,8 @@ const FALLBACK_PRODUCTS = [
         price: 2350,
         oldPrice: 2950,
         href: "/products/nusrat-arabian-jubba-black",
-        frontImage: "/products/jubba-black-front.jpg",
-        backImage: "/products/jubba-black-back.jpg",
+        frontImage: "/products/jubba-black-front.webp",
+        backImage: "/products/jubba-black-back.webp",
     },
     {
         title: "Arabian Jubba - Deep Blue",
@@ -19,8 +19,8 @@ const FALLBACK_PRODUCTS = [
         price: 2350,
         oldPrice: 2950,
         href: "/products/nusrat-arabian-jubba-deep-blue",
-        frontImage: "/products/jubba-deepblue-front.jpg",
-        backImage: "/products/jubba-deepblue-back.jpg",
+        frontImage: "/products/jubba-deepblue-front.webp",
+        backImage: "/products/jubba-deepblue-back.webp",
     },
     {
         title: "Arabian Jubba - Ash",
@@ -28,8 +28,8 @@ const FALLBACK_PRODUCTS = [
         price: 2350,
         oldPrice: 2950,
         href: "/products/nusrat-arabian-jubba-ash",
-        frontImage: "/products/jubba-ash-front.jpg",
-        backImage: "/products/jubba-ash-back.jpg",
+        frontImage: "/products/jubba-ash-front.webp",
+        backImage: "/products/jubba-ash-back.webp",
     },
     {
         title: "Arabian Jubba - Cream",
@@ -37,8 +37,8 @@ const FALLBACK_PRODUCTS = [
         price: 2350,
         oldPrice: 2950,
         href: "/products/nusrat-arabian-jubba-cream",
-        frontImage: "/products/jubba-cream-front.jpg",
-        backImage: "/products/jubba-cream-back.jpg",
+        frontImage: "/products/jubba-cream-front.webp",
+        backImage: "/products/jubba-cream-back.webp",
     },
 ];
 
